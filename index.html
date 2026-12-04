@@ -58,8 +58,18 @@ input{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2p
 .card .word{font-family:Bungee;font-size:clamp(26px,8vw,40px);line-height:1.05;margin:8px 0}
 .card ul{margin:8px 0 0;padding-left:20px;font-weight:800}
 .huge{font-size:24px;min-height:90px;width:100%}
-.ok{background:#1fbf6a;color:#fff}.ko{background:#ff3355;color:#fff}
-@media (prefers-reduced-motion:reduce){.tok{transition:none}.die.roll{animation:none}}
+.ok{background:#1fbf6a;color:#fff}
+.cv{width:100%;max-width:640px;aspect-ratio:4/3;height:auto;background:#fff;border-radius:16px;touch-action:none;display:block;margin:auto;box-shadow:0 8px 0 #0006}
+#hcv{max-height:min(30vh,24vw);width:auto;max-width:100%}
+.flip{perspective:1200px}.fin{position:relative;transition:transform .8s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d;min-height:300px}
+.flip.on .fin{transform:rotateY(180deg)}
+.back,.hback{position:absolute;inset:0;border-radius:22px;background:repeating-linear-gradient(45deg,var(--c) 0 18px,#1b0d1f 18px 36px);display:grid;place-items:center;backface-visibility:hidden;box-shadow:0 10px 0 #0006;animation:wob 1s ease-in-out infinite}
+.back span,.hback span{font-family:Bungee;font-size:90px;color:#fff;text-shadow:0 6px 0 #0008}
+.hback{position:relative;width:160px;height:220px;animation:wob 1s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-3deg) scale(1.03)}}
+.front{transform:rotateY(180deg);backface-visibility:hidden;min-height:300px}.ko{background:#ff3355;color:#fff}
+.flip.on .back{animation:none}
+@media (prefers-reduced-motion:reduce){.back,.hback{animation:none}.tok{transition:none}.die.roll{animation:none}}
 </style></head><body>
 
 <div id="host" class="hidden">
@@ -76,16 +86,16 @@ input{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2p
 {
 const CATS=[
  {n:"Mímica",c:"#ff9a1f",t:60,help:"Hazlo con gestos. Ni una palabra, ni un sonido."},
- {n:"Dibujo",c:"#3d8bff",t:60,help:"Dibújalo en un papel. Ni letras ni números."},
+ {n:"Dibujo",c:"#3d8bff",t:60,help:"Dibújalo en el móvil, se ve en la pantalla. Ni letras ni números."},
  {n:"Prohibido",c:"#ff3d6a",t:60,help:"Descríbelo sin decir la palabra ni las prohibidas."},
  {n:"Preguntas",c:"#25c46f",t:30,help:"El equipo da UNA sola respuesta consensuada."},
  {n:"Tararear",c:"#a45bff",t:60,help:"Tararea la canción, sin letra. Solo 'na na na'."}];
 const DECK=[
- ["Montar en bici bajo la lluvia por Rotterdam","Comerse un kapsalon a las 4 de la mañana","Pescar","Un portero parando un penalti","Saltar en paracaídas","Pedir en un bar sin que te vean","Un turista perdido con un mapa","Hacer yoga","Abrir un regalo que no te gusta","Un DJ en una discoteca","Subir al Euromast","Una resaca de domingo","Bailar reguetón","Afeitarse","Un mimo atrapado en una caja"],
- ["La Erasmusbrug","Un molino","Una casa cubo","Un kapsalon","Un faro","Un pulpo","Una bicicleta","Un barco","La Markthal","Un tulipán","Una pizza","Un cohete","Un vampiro","Un selfie","Una cerveza"],
- [["Bicicleta","pedal","ruedas","montar","carril"],["Rotterdam","ciudad","puerto","Holanda","Ámsterdam"],["Kapsalon","patatas","shoarma","queso","comida"],["Feyenoord","fútbol","equipo","estadio","Ajax"],["Resaca","beber","dolor","cabeza","mañana"],["Lluvia","agua","nube","paraguas","mojado"],["Fiesta","bailar","música","noche","amigos"],["Erasmus","estudiante","intercambio","Europa","beca"],["Queso","Gouda","leche","amarillo","ratón"],["Tortilla","huevo","patata","cebolla","España"],["Paella","arroz","Valencia","marisco","sartén"],["Siesta","dormir","tarde","sofá","calor"]],
- [["¿Cuál es el puerto más grande de Europa?","Rotterdam"],["¿Cuántos jugadores tiene un equipo de fútbol en el campo?","11"],["¿Cómo se llama el puente icónico de Rotterdam apodado 'El Cisne'?","Erasmusbrug"],["¿Cuál es la capital de Australia?","Canberra"],["¿En qué año llegó el ser humano a la Luna?","1969"],["¿Qué planeta es el más grande del sistema solar?","Júpiter"],["¿Cuántos lados tiene un hexágono?","6"],["¿Quién pintó 'La noche estrellada'?","Van Gogh"],["¿Qué país tiene más habitantes del mundo?","India"],["¿Cuál es el río más largo de Europa?","Volga"],["¿Cuál es el símbolo químico del oro?","Au"],["¿Cómo se llama el arquitecto de las casas cubo de Rotterdam?","Piet Blom"],["¿En qué ciudad está la Sagrada Familia?","Barcelona"],["¿Cuántos minutos dura un partido de fútbol sin prórroga?","90"],["¿Qué idioma se habla en Brasil?","Portugués"]],
- ["Despacito","La Macarena","Bohemian Rhapsody","Cumpleaños feliz","Asereje","Gasolina","We Will Rock You","Waka Waka","Shape of You","Bailando","Billie Jean","La Bamba","Feliz Navidad","Mamma Mia","Tusa"]];
+ ["Hitler perdiendo al FIFA online contra un niño de 12 años","Un cura pillado en Grindr","Un cirujano borracho operando a corazón abierto","Darth Vader en una clase de zumba","Un vegano en una matanza del cerdo","Tu abuela descubriendo el porno","Stalin en el grupo de WhatsApp de padres del cole","Un astronauta con diarrea en plena misión","Jesucristo caminando sobre el agua y hundiéndose","Una monja en una despedida de soltero","Un mimo siendo atropellado","Kim Jong-un en una montaña rusa","Un preso al que se le cae el jabón en la ducha","Exhumar a Franco","Un influencer grabando un story en un funeral","Mussolini colgado boca abajo","Un torero recibiendo una cornada en directo","Pasar la ITV con un coche robado","Un sumo luchador en una cita de Tinder","Un concursante de OT desafinando en la final","Una abuela haciendo twerking","Un ladrón que se queda atascado en la chimenea","El Titanic chocando con el iceberg","Un dentista con Parkinson","Napoleón descubriendo que es bajito"],
+ ["La Guerra Fría","El efecto mariposa","Un déjà vu","La inflación","El Muro de Berlín","La ley seca","El desembarco de Normandía","Un agujero negro","La eutanasia","La corrupción","Chernóbil","El Big Bang","Ponerle los cuernos a alguien","La monarquía","El karma","La taxidermia","La gentrificación","Hacer ghosting","Un hipocondríaco","El purgatorio","La bancarrota","Una huelga general","La anarquía","El Telón de Acero","Un golpe de Estado"],
+ [["Búnker","refugio","subterráneo","guerra","Hitler"],["Guillotina","cabeza","cortar","Francia","revolución"],["Propaganda","anuncio","política","mentira","Goebbels"],["Kamikaze","Japón","avión","suicida","piloto"],["Inquisición","Iglesia","hereje","quemar","tortura"],["Viagra","pastilla","erección","pene","azul"],["Hipoteca","banco","casa","pagar","préstamo"],["Masón","secreto","logia","sociedad","escuadra"],["Monaguillo","iglesia","cura","misa","niño"],["Eurovisión","festival","canción","votos","Europa"],["Divorcio","matrimonio","separarse","abogado","casados"],["Autopsia","cadáver","forense","muerte","abrir"],["Dictadura","dictador","Franco","poder","democracia"],["Zepelín","dirigible","Hindenburg","volar","globo"],["Herpes","labio","enfermedad","calentura","beso"],["Funeral","muerto","entierro","ataúd","velatorio"],["Resaca","alcohol","cabeza","mañana","beber"],["Esclavitud","esclavo","cadenas","trabajar","libertad"],["Cleopatra","Egipto","reina","serpiente","Marco Antonio"],["Kebab","carne","pan","turco","salsa"],["Comunismo","Marx","Stalin","URSS","rojo"],["Vaticano","Papa","Roma","país","iglesia"],["Tanga","ropa interior","culo","bragas","hilo"],["Ataúd","caja","muerto","enterrar","madera"],["Cocaína","droga","nariz","blanco","esnifar"]],
+ [["¿Qué rango militar llegó a tener Hitler en la Primera Guerra Mundial?","Cabo"],["¿Cómo se llamaba la perra pastor alemán de Hitler?","Blondi"],["¿Cómo se llamó la invasión alemana de la URSS en 1941?","Operación Barbarroja"],["¿Qué marca de moda alemana fabricó uniformes para el partido nazi?","Hugo Boss"],["¿Qué droga, llamada Pervitin, tomaban los soldados alemanes en la Segunda Guerra Mundial?","Metanfetamina"],["¿Qué Papa estuvo de joven en las Juventudes Hitlerianas?","Benedicto XVI"],["¿Cuánto duró la guerra más corta de la historia, entre Reino Unido y Zanzíbar?","Unos 38 minutos"],["¿Qué emperador romano quiso nombrar cónsul a su caballo?","Calígula"],["¿Cuál fue el primer país en dar el voto a las mujeres a nivel nacional?","Nueva Zelanda (1893)"],["¿Cuántos corazones tiene un pulpo?","Tres"],["¿De qué color es la sangre de un pulpo?","Azul"],["¿Qué país tiene más pirámides que Egipto?","Sudán"],["¿Cuál es la capital de Kazajistán?","Astaná"],["¿Dónde nació Freddie Mercury?","En Zanzíbar (hoy Tanzania)"],["¿Cuántos países hacen frontera con Alemania?","Nueve"],["¿Qué animal tiene huellas dactilares casi idénticas a las humanas?","El koala"],["Botánicamente, ¿cuál es una baya: el plátano o la fresa?","El plátano"],["¿Cuál es el hueso más pequeño del cuerpo humano?","El estribo (en el oído)"],["¿En qué planeta un día dura más que un año?","Venus"],["¿Quién fue el último zar de Rusia?","Nicolás II"],["¿En qué ciudad mataron al archiduque Francisco Fernando, chispa de la Primera Guerra Mundial?","Sarajevo"],["¿Qué cantante apareció muerta en la bañera de un hotel en 2012?","Whitney Houston"],["¿Cómo se llama el miedo a quedarse sin móvil?","Nomofobia"],["¿Cuántos años duró la dictadura de Franco (desde el final de la Guerra Civil)?","36 años (1939–1975)"],["¿Qué país europeo no tiene ejército pero sí guardia de un país extranjero (la Guardia Suiza)?","El Vaticano"],["¿Qué líder soviético se llevó la URSS a la tumba en 1953?","Stalin"],["¿Cuál es el único país del mundo con una bandera no rectangular?","Nepal"],["¿En qué año murió Hitler?","1945"],["¿Cómo se llamaba el dirigible alemán que ardió en 1937?","Hindenburg"],["¿Qué idioma tiene más hablantes nativos después del chino mandarín?","El español"]],
+ ["Sandstorm (Darude)","Himno de la Champions League","Paquito el Chocolatero","El tono de Nokia","La Internacional","Intro de Juego de Tronos","Intro de Los Simpson","Never Gonna Give You Up","Barbie Girl","Lambada","Ievan Polkka","Cotton Eye Joe","Mr. Saxobeat","Dragostea Din Tei","Bella Ciao","Mambo No. 5","The Final Countdown","Seven Nation Army","Tetris (Korobéiniki)","Ghostbusters","Himno de la Unión Soviética","Cara al sol","Sonido de inicio de Windows XP","Intro de Pokémon","Música de La Pantera Rosa","Marcha Imperial (Star Wars)","Asereje","Saturday Night (Whigfield)"]];
 const TC=["#ffd23f","#3df2c5","#ff7ad9","#ffffff"];
 const N=30;
 const sqCat=i=>i%3===2?((i-2)/3)%5:(i*2+1)%5;
@@ -100,7 +110,7 @@ if(!CODE){CODE=Math.random().toString(36).slice(2,7);try{localStorage.setItem("m
 const JOIN=location.origin+location.pathname+"?sala="+CODE;
 
 /* ============ HOST ============ */
-let S,last={},used=CATS.map(()=>new Set()),animT=null;
+let S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null;
 function fresh(k=2){return{ph:"lobby",id:1,t:0,die:0,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:TC[i],pos:0,d:[]})),card:null,msg:"",win:-1}}
 function save(){try{localStorage.setItem("mpjm",JSON.stringify(S))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem("mpjm"));if(v&&v.teams)return v}catch(e){}return fresh()}
@@ -120,7 +130,8 @@ function step(n){
  clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=(tm.pos+1)%N;left--;pub();
   if(!left){clearInterval(animT);const p=tm.pos;startCard(p===0?Math.floor(Math.random()*5):sqCat(p),S.perf,false)}},380);
 }
-function startCard(cat,perf,final){next("card");const ms=CATS[cat].t*1000;S.card={cat,i:drawCard(cat),perf,dur:ms,end:Date.now()+ms,final,star:!final&&isStar(S.teams[S.t].pos)};S.msg="";pub()}
+function startCard(cat,perf,final){next("card");const ms=CATS[cat].t*1000;ink=[];S.card={cat,i:drawCard(cat),perf,dur:ms,end:0,go:false,final,star:!final&&isStar(S.teams[S.t].pos)};S.msg="";pub()}
+function startTimer(){S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card;
  if(ok){
@@ -133,6 +144,7 @@ function resolve(ok){
 function onAct(peer,a){
  if(!a||a.id!==S.id)return;const pt=peer.presence.team;
  if(a.t==="roll"&&S.ph==="roll"&&pt===S.t)doRoll(peer.peer);
+ if(a.t==="go"&&S.ph==="card"&&S.card&&!S.card.go&&S.card.perf===peer.peer)startTimer();
  if((a.t==="ok"||a.t==="ko")&&S.ph==="card"&&S.card&&S.card.perf===peer.peer)resolve(a.t==="ok");
 }
 function boardPos(i){ // 30 casillas por el borde de 10x7, sentido horario desde arriba-izquierda
@@ -165,10 +177,13 @@ function renderHost(){
  }else if(S.ph==="card"){
   const c=S.card,K=CATS[c.cat];const perfName=c.perf==="host"?null:(pl[c.perf]?.name||"un jugador");
   let body='<p class="small">'+esc(K.help)+'</p>';
+  if(!c.go){C.innerHTML=(c.final?'<h2 style="font-size:28px">PRUEBA FINAL</h2>':'')+'<div class="hback" style="--c:'+K.c+'"><span>?</span></div><h2 style="font-size:clamp(20px,2.6vw,32px);color:'+tm.c+'">'+esc(perfName||"Alguien")+' está cogiendo una carta…</h2><p>¿Estáis listos, '+esc(tm.n)+'?</p><div class="row"><button id="hreveal" style="background:var(--line);color:var(--ink)">Ver carta aquí</button><button id="hgo">Empezar tiempo</button></div><p id="hcard"></p>';
+   $("hgo").onclick=startTimer;$("hreveal").onclick=()=>{$("hcard").textContent=cardText(c)};return}
   if(c.cat===3)body='<h2 style="font-size:clamp(20px,2.6vw,34px);max-width:800px">'+esc(DECK[3][c.i][0])+'</h2>'+body;
-  else body=(perfName?'<p>La carta la tiene <b>'+esc(perfName)+'</b> en su móvil.</p>':'<p>Pulsa «Ver carta aquí» solo quien hace la prueba.</p>')+body;
-  C.innerHTML=(c.final?'<h2 style="font-size:28px">PRUEBA FINAL</h2>':'')+'<span class="cat" style="background:'+K.c+'">'+K.n+(c.star?" ★ disco en juego":"")+'</span><div class="timer" id="tmr"></div><h2 style="font-size:20px;color:'+tm.c+'">'+esc(tm.n)+'</h2>'+body+'<div class="row"><button id="hreveal" style="background:var(--line);color:var(--ink)">Ver carta aquí</button><button class="ok" id="hok">Acertado</button><button class="ko" id="hko">Fallado</button></div><p id="hcard"></p>';
+  else if(c.cat===1)body='<canvas id="hcv" width="800" height="600" class="cv"></canvas>';
+  C.innerHTML=(c.final?'<h2 style="font-size:28px">PRUEBA FINAL</h2>':'')+'<div class="row" style="align-items:center"><span class="cat" style="background:'+K.c+'">'+K.n+(c.star?" ★ disco en juego":"")+'</span><span class="timer" id="tmr"></span><b style="color:'+tm.c+'">'+esc(tm.n)+'</b></div>'+body+'<div class="row"><button id="hreveal" style="background:var(--line);color:var(--ink)">Ver carta aquí</button><button class="ok" id="hok">Acertado</button><button class="ko" id="hko">Fallado</button></div><p id="hcard"></p>';
   $("hok").onclick=()=>resolve(true);$("hko").onclick=()=>resolve(false);
+  if(c.cat===1)redrawInk();
   $("hreveal").onclick=()=>{$("hcard").textContent=cardText(c)};
  }else if(S.ph==="win"){
   C.innerHTML='<h2 style="font-size:clamp(32px,5vw,64px);color:'+S.teams[S.win].c+'">¡'+esc(S.teams[S.win].n)+' GANA!</h2><p>Sois los putos amos.</p><button id="again">Otra partida</button>';
@@ -180,11 +195,13 @@ function renderTeams(){
  $("teams").innerHTML=S.teams.map((t,k)=>'<div class="team'+(k===S.t&&S.ph!=="lobby"?" turn":"")+'" style="--c:'+t.c+'"><h3>'+esc(t.n)+'</h3><div class="discs">'+CATS.map((K,ci)=>'<span class="disc'+(t.d.includes(ci)?" on":"")+'" style="'+(t.d.includes(ci)?"background:"+K.c:"")+'" title="'+K.n+'"></span>').join("")+'</div><div class="ppl">'+(players(k).map(p=>esc(p.name)).join(", ")||"Nadie aún")+'</div></div>').join("");
  placeTokens();
 }
+function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,600);x.lineWidth=7;x.lineCap=x.lineJoin="round";x.strokeStyle="#1b0d1f";
+ for(const st of ink){x.beginPath();st.forEach(([a,b],k)=>k?x.lineTo(a*800,b*600):x.moveTo(a*800,b*600));if(st.length===1)x.lineTo(st[0][0]*800+.5,st[0][1]*600);x.stroke()}}
 function cardText(c){const d=DECK[c.cat][c.i];if(c.cat===2)return d[0]+" — prohibido: "+d.slice(1).join(", ");if(c.cat===3)return"Respuesta: "+d[1];return d}
-function tickHost(){const t=$("tmr");if(t&&S.card){const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));t.textContent=s;t.style.color=s<=10?"#ff3d6a":""}}
+function tickHost(){const t=$("tmr");if(t&&S.card){if(!S.card.go){t.textContent='';return}const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));t.textContent=s;t.style.color=s<=10?"#ff3d6a":""}}
 
 /* ============ PHONE ============ */
-let me={name:"",team:null},seq=0,H=null,hostAt=0,revealQ=false;
+let flip=0,me={name:"",team:null},seq=0,H=null,hostAt=0,revealQ=false;
 try{Object.assign(me,JSON.parse(localStorage.getItem("mpjm-me"))||{})}catch(e){}
 let hc=null;function sendAct(t){if(!H||!hc||!hc.open)return;seq=Math.max(seq+1,Date.now());hc.send({t:"act",a:{k:seq,t,id:H.id}})}
 function setMe(){try{localStorage.setItem("mpjm-me",JSON.stringify(me))}catch(e){}hello();renderPhone()}
@@ -208,21 +225,39 @@ function renderPhone(){
   else if(H.ph==="move")h+='<div class="big" style="font-size:64px;text-align:center">'+(H.die||"…")+'</div>';
   else h+='<p>Esperad vuestro turno.</p>';
  }else if(H.ph==="card"){
-  const c=H.card,K=CATS[c.cat],left=Math.max(0,Math.ceil((c.end-H.now-(Date.now()-hostAt))/1000));
+  const c=H.card,K=CATS[c.cat],left=c.go?Math.max(0,Math.ceil((c.end-H.now-(Date.now()-hostAt))/1000)):'';
   if(c.perf===myPeer){const d=DECK[c.cat][c.i];
-   h+='<div class="card" style="--c:'+K.c+'"><b>'+K.n+(c.final?" · PRUEBA FINAL":"")+'</b><p style="margin:4px 0" class="small">'+esc(K.help)+'</p>';
-   if(c.cat===2)h+='<div class="word">'+esc(d[0])+'</div>Prohibido decir:<ul>'+d.slice(1).map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>';
-   else if(c.cat===3)h+='<div class="word" style="font-size:22px">'+esc(d[0])+'</div>'+(revealQ?'<p><b>Respuesta:</b> '+esc(d[1])+'</p>':'<button id="rev" style="background:#1b0d1f;color:#fff">Ver respuesta</button>');
-   else h+='<div class="word">'+esc(d)+'</div>';
-   h+='</div><div class="big" style="text-align:center;font-size:40px" id="ptmr">'+left+'</div><div class="row"><button class="huge ok" id="ok" style="flex:1">Acertado</button><button class="huge ko" id="ko" style="flex:1">Fallado</button></div>';
-  }else h+='<span class="cat" style="background:'+K.c+'">'+K.n+'</span><h1 style="color:'+tm.c+'">'+(mine?"¡Adivinad!":esc(tm.n)+" está en ello")+'</h1><p>'+(mine?"Tu compañero tiene la carta.":"Vigilad que no hagan trampas.")+'</p><div class="big" style="font-size:40px" id="ptmr">'+left+'</div>';
+   let face='<b>'+K.n+(c.final?" · PRUEBA FINAL":"")+'</b><p style="margin:4px 0" class="small">'+esc(K.help)+'</p>';
+   if(c.cat===2)face+='<div class="word">'+esc(d[0])+'</div>Prohibido decir:<ul>'+d.slice(1).map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>';
+   else if(c.cat===3)face+='<div class="word" style="font-size:22px">'+esc(d[0])+'</div>'+(revealQ?'<p><b>Respuesta:</b> '+esc(d[1])+'</p>':'<button id="rev" style="background:#1b0d1f;color:#fff">Ver respuesta</button>');
+   else face+='<div class="word">'+esc(d)+'</div>';
+   if(!c.go){
+    if(flip!==H.id){h+='<div class="flip" id="fl"><div class="fin"><div class="back" style="--c:'+K.c+'"><span>?</span></div><div class="card front" style="--c:'+K.c+'">'+face+'</div></div></div><button class="huge" id="flipb" disabled>Cogiendo carta…</button>';}
+    else h+='<div class="card" style="--c:'+K.c+'">'+face+'</div><button class="huge" id="gob" style="background:'+K.c+'">¿Listos? ¡Empezar tiempo!</button>';
+   }else{
+    if(c.cat===1)h+='<div class="small"><b>'+esc(d)+'</b> · dibuja aquí</div><canvas id="pcv" width="800" height="600" class="cv"></canvas><button id="clr" style="background:var(--line);color:var(--ink)">Borrar</button>';
+    else h+='<div class="card" style="--c:'+K.c+'">'+face+'</div>';
+    h+='<div class="big" style="text-align:center;font-size:40px" id="ptmr">'+left+'</div><div class="row"><button class="huge ok" id="ok" style="flex:1">Acertado</button><button class="huge ko" id="ko" style="flex:1">Fallado</button></div>';}
+  }else h+='<span class="cat" style="background:'+K.c+'">'+K.n+'</span><h1 style="color:'+tm.c+'">'+(!c.go?"Cogiendo carta…":mine?"¡Adivinad!":esc(tm.n)+" está en ello")+'</h1><p>'+(mine?"Tu compañero tiene la carta.":"Vigilad que no hagan trampas.")+'</p><div class="big" style="font-size:40px" id="ptmr">'+left+'</div>';
  }
  P.innerHTML=h;
  $("chg").onclick=e=>{e.preventDefault();me.ready=false;me.team=null;renderPhone()};
  $("roll")&&($("roll").onclick=()=>sendAct("roll"));
  $("ok")&&($("ok").onclick=()=>sendAct("ok"));$("ko")&&($("ko").onclick=()=>sendAct("ko"));
  $("rev")&&($("rev").onclick=()=>{revealQ=true;renderPhone()});
+ $("gob")&&($("gob").onclick=()=>sendAct("go"));
+ if($("flipb")){const id=H.id;setTimeout(()=>{const b=$("flipb");if(!b||H.id!==id)return;b.disabled=false;b.textContent="Dar la vuelta";b.onclick=()=>{$("fl").classList.add("on");b.disabled=true;setTimeout(()=>{flip=id;renderPhone()},900)}},3000)}
+ if($("pcv"))padInit($("pcv"));
 }
+function padInit(cv){const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,600);x.lineWidth=7;x.lineCap=x.lineJoin="round";x.strokeStyle="#1b0d1f";
+ let down=false,buf=[],nw=false,lp=null;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1000)/1000,Math.round((e.clientY-r.top)/r.height*1000)/1000]};
+ const flush=()=>{if(buf.length&&hc&&hc.open){hc.send({t:"draw",n:nw,p:buf});buf=[];nw=false}};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);const p=pt(e);lp=p;buf.push(p);nw=true;x.beginPath();x.moveTo(p[0]*800,p[1]*600);x.lineTo(p[0]*800+.5,p[1]*600);x.stroke()};
+ cv.onpointermove=e=>{if(!down)return;const p=pt(e);x.beginPath();x.moveTo(lp[0]*800,lp[1]*600);x.lineTo(p[0]*800,p[1]*600);x.stroke();lp=p;buf.push(p)};
+ cv.onpointerup=cv.onpointercancel=()=>{down=false;flush()};
+ clearInterval(padInit.t);padInit.t=setInterval(flush,60);
+ $("clr").onclick=()=>{x.fillStyle="#fff";x.fillRect(0,0,800,600);buf=[];hc&&hc.open&&hc.send({t:"clr"})}}
 function tickPhone(){const t=$("ptmr");if(t&&H&&H.card){t.textContent=Math.max(0,Math.ceil((H.card.end-H.now-(Date.now()-hostAt))/1000))}}
 
 /* ============ ARRANQUE ============ */
@@ -237,6 +272,9 @@ function hostNet(){
   c.on("open",()=>{S.now=Date.now();c.send({t:"s",s:S})});
   c.on("data",m=>{if(!m||typeof m!=="object")return;
    if(m.t==="hi"){pl[c.peer]={name:String(m.name||"?").slice(0,20),team:+m.team};renderTeams()}
+   if((m.t==="draw"||m.t==="clr")&&S.ph==="card"&&S.card&&S.card.go&&S.card.cat===1&&S.card.perf===c.peer){
+    if(m.t==="clr")ink=[];else if(Array.isArray(m.p)){const pts=m.p.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,200);if(m.n||!ink.length)ink.push(pts);else ink[ink.length-1].push(...pts)}
+    redrawInk();return}
    if(m.t==="act"&&pl[c.peer]){const a=m.a||{};if(a.k>(last[c.peer]||0)){last[c.peer]=a.k;onAct({peer:c.peer,presence:pl[c.peer]},a)}}});
   c.on("close",()=>{delete conns[c.peer];delete pl[c.peer];renderTeams()})});
  peer.on("disconnected",()=>{$("conn").textContent="Reconectando…";setTimeout(()=>peer.reconnect(),1500)});
@@ -247,7 +285,7 @@ function phoneNet(){
  const peer=new Peer();
  const go=()=>{hc=peer.connect("mpjm-"+SALA,{reliable:true});
   hc.on("open",()=>{net=true;hello();renderPhone()});
-  hc.on("data",m=>{if(m&&m.t==="s"){const nh=m.s;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();renderPhone()}});
+  hc.on("data",m=>{if(m&&m.t==="s"){const nh=m.s;const same=H&&nh.id===H.id&&nh.ph===H.ph;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();if(!(same&&($("pcv")||$("fl"))))renderPhone()}});
   hc.on("close",()=>{net=false;H=null;renderPhone();setTimeout(go,2000)})};
  peer.on("open",id=>{myPeer=id;go()});
  peer.on("error",e=>{if(e.type==="peer-unavailable"){net=false;renderPhone();setTimeout(go,3000)}});
