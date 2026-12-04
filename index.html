@@ -146,9 +146,11 @@ const $=id=>document.getElementById(id);
 const SALA=new URLSearchParams(location.search).get("sala");
 const PHONE=!!SALA;
 let net=false,myPeer=null,conns={},pl={};
-let CODE;try{CODE=localStorage.getItem("mpjm-code")}catch(e){}
-if(!CODE){CODE=Math.random().toString(36).slice(2,7);try{localStorage.setItem("mpjm-code",CODE)}catch(e){}}
-const JOIN=location.origin+location.pathname+"?sala="+CODE;
+const VER="6";
+let CODE;try{CODE=sessionStorage.getItem("mpjm-code")}catch(e){}
+const newCode=()=>{CODE=Math.random().toString(36).slice(2,7);try{sessionStorage.setItem("mpjm-code",CODE)}catch(e){}};
+if(!CODE)newCode();
+const JOINU=()=>location.origin+location.pathname+"?sala="+CODE+"&v="+VER;
 function cardText(c){const d=DECK[c.cat][c.i];if(c.cat===2)return d[0]+" (prohibido: "+d.slice(1).join(", ")+")";if(c.cat===3)return d[1];return d}
 
 /* ============ HOST ============ */
@@ -156,7 +158,7 @@ let S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null;
 function fresh(k=2){return{v:3,ph:"lobby",id:1,t:0,die:0,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:TC[i],pos:START,d:[]})),card:null,msg:"",win:-1}}
 function save(){try{localStorage.setItem("mpjm3",JSON.stringify(S))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem("mpjm3"));if(v&&v.teams&&v.v===3){if(v.ph==="move")v.ph="roll";return v}}catch(e){}return fresh()}
-function pub(){S.now=Date.now();S.pl=Object.values(pl).map(p=>[p.name,p.team]);save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
+function pub(){S.now=Date.now();S.ver=VER;S.pl=Object.values(pl).map(p=>[p.name,p.team]);save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 function drawCard(cat){const d=DECK[cat];if(used[cat].size>=d.length)used[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(used[cat].has(i));used[cat].add(i);return i}
 const players=team=>Object.values(pl).filter(p=>p.team===team);
@@ -211,7 +213,7 @@ function renderHost(){
  const C=$("stage"),tm=S.teams[S.t];C.classList.toggle("modal",S.ph==="lobby"||S.ph==="card"||S.ph==="win");
  if(S.ph==="lobby"){
   C.innerHTML='<div class="row" style="gap:24px;align-items:center"><div><div class="qr qrbig" id="qrbig"></div><p class="small" style="margin:6px 0 0">Escanead con el móvil</p></div><div class="setup" style="text-align:left;max-width:300px"><h2 style="font-size:20px">Montad los equipos</h2><label>Número de equipos</label><div class="row" style="justify-content:flex-start">'+[2,3,4].map(k=>'<button data-k="'+k+'" class="'+(S.teams.length===k?"":"ghost")+'" style="min-height:40px;padding:6px 16px">'+k+'</button>').join("")+'</div>'+S.teams.map((t,k)=>'<label>Equipo '+(k+1)+'</label><input data-tn="'+k+'" value="'+esc(t.n)+'" maxlength="24">').join("")+'<p style="margin:10px 0 0"><button id="go">¡A jugar!</button></p></div></div>';
-  if(window.QRCode)new QRCode($("qrbig"),{text:JOIN,width:400,height:400});
+  if(window.QRCode)new QRCode($("qrbig"),{text:JOINU(),width:400,height:400});
   C.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,old=S.teams;S=fresh(k);S.teams.forEach((t,i)=>{if(old[i])t.n=old[i].n});pub()});
   C.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{S.teams[+i.dataset.tn].n=i.value.trim()||"Equipo";pub()});
   $("go").onclick=()=>{S.t=0;next("roll");S.msg="";pub()};
@@ -252,6 +254,7 @@ function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d")
  for(const st of ink){x.beginPath();st.forEach(([a,b],k)=>k?x.lineTo(a*800,b*600):x.moveTo(a*800,b*600));if(st.length===1)x.lineTo(st[0][0]*800+.5,st[0][1]*600);x.stroke()}}
 function tickHost(){const t=$("tmr");if(t&&S.card&&S.card.go){const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));t.textContent=s;t.style.color=s<=10?"#ff3d6a":""}}
 function reset(){clearInterval(animT);const n=S.teams.map(t=>t.n);S=fresh(n.length);S.teams.forEach((t,i)=>t.n=n[i]);pub()}
+function showCode(){$("code").textContent=CODE;$("qr").innerHTML="";if(window.QRCode)new QRCode($("qr"),{text:JOINU(),width:300,height:300});if(S.ph==="lobby")renderHost()}
 function hostNet(){
  if(!window.Peer){$("conn").textContent="Sin conexión: modo una sola pantalla";return}
  const peer=new Peer("mpjm-"+CODE);
@@ -268,7 +271,7 @@ function hostNet(){
    if(m.t==="act"){const a=m.a||{};if(a.k>(last[c.peer]||0)){last[c.peer]=a.k;onAct(c.peer,p,a)}}});
   c.on("close",()=>{delete conns[c.peer];delete pl[c.peer];pub()})});
  peer.on("disconnected",()=>{$("conn").textContent="Reconectando…";setTimeout(()=>peer.reconnect(),1500)});
- peer.on("error",e=>{$("conn").textContent=e.type==="unavailable-id"?"Esta sala ya está abierta en otra pestaña":"Error de conexión: "+e.type});
+ peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();newCode();showCode();hostNet();return}$("conn").textContent="Error de conexión: "+e.type});
 }
 
 /* ============ PHONE ============ */
@@ -346,7 +349,11 @@ function phoneNet(){
  const peer=new Peer();
  const go=()=>{hc=peer.connect("mpjm-"+SALA,{reliable:true});
   hc.on("open",()=>{net=true;hello();renderPhone()});
-  hc.on("data",m=>{if(!m||m.t!=="s")return;const nh=m.s,same=H&&nh.id===H.id&&nh.ph===H.ph;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
+  hc.on("data",m=>{if(!m||m.t!=="s")return;
+   if(m.s.ver!==VER){let n=0;try{n=+sessionStorage.getItem("mpjm-rl")||0;sessionStorage.setItem("mpjm-rl",n+1)}catch(e){}
+    if(n<2){location.replace(location.pathname+"?sala="+encodeURIComponent(SALA)+"&v="+(m.s.ver||"x")+"&r="+Date.now());return}
+    $("phone").innerHTML='<h1>Versión distinta</h1><p>La tele y tu móvil tienen versiones distintas del juego. Recargad las dos pantallas.</p>';return}
+   try{sessionStorage.removeItem("mpjm-rl")}catch(e){}const nh=m.s,same=H&&nh.id===H.id&&nh.ph===H.ph;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
    const busy=$("pcv")||$("fl")||["nm","tnm"].includes(document.activeElement?.id);if(!(same&&busy))renderPhone()});
   hc.on("close",()=>{net=false;H=null;renderPhone();setTimeout(go,2000)})};
  peer.on("open",id=>{myPeer=id;go()});
@@ -357,7 +364,7 @@ function phoneNet(){
 if(PHONE){$("phone").classList.remove("hidden");renderPhone();setInterval(tickPhone,500);phoneNet()}
 else{
  $("host").classList.remove("hidden");S=load();buildBoard();$("code").textContent=CODE;
- if(window.QRCode)new QRCode($("qr"),{text:JOIN,width:300,height:300});
+ showCode();
  $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background="";reset();return}
   b.dataset.c=1;b.textContent="¿Seguro? Pulsa otra vez";b.style.background="#ff3355";setTimeout(()=>{delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background=""},4000)};
  renderHost();setInterval(tickHost,250);hostNet();
