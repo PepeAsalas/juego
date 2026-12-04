@@ -246,7 +246,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="26";
+const VER="27";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -585,12 +585,30 @@ try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 const guarr=g=>g==="m"?"guarrito":g==="f"?"guarrita":"guarrete";
 const anyG=k=>{const ps=Object.values(pl).filter(p=>p.on&&(k==null||p.team===k)&&gOf(p.av));return ps.length?gOf(ps[Math.floor(Math.random()*ps.length)].av):""};
 function quesitoTu(txt,g){let done=false;return txt.replace(/(quesitos?\b[^.!?<]*[.!?]?)/i,m=>{if(done)return m;done=true;const p=/[.!?]$/.test(m)?m:m+".";return p+" ¡Quesito tú, "+guarr(g)+"!"})}
-function say(txt,pose,done,g){if(g===undefined)g=anyG();txt=quesitoTu(txt.replace(/\{I\}/g,()=>esc(insR(g))),g);const b=$("pbub"),id=++tourN;b.classList.remove("hidden");b.innerHTML=txt;void b.offsetWidth;b.style.animation="none";void b.offsetWidth;b.style.animation="";
- const plain=b.textContent;if(P3){P3.talk(true);P3.pose(pose||"idle")}let fin=false;const end=()=>{if(fin||id!==tourN)return;fin=true;if(P3)P3.talk(false);done&&setTimeout(()=>{if(id===tourN)done()},650)};
+let VOZ=null;const VBUF={},vnorm=x=>x.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean);
+function vozLoad(){if(VOZ||PHONE)return;fetch("voz/v.json?"+VER).then(r=>r.json()).then(m=>{VOZ=m}).catch(()=>{})}
+function vparse(plain){const w=vnorm(plain),out=[];let i=0,miss=[];const flush=()=>{if(miss.length){out.push({t:miss.join(" ")});miss=[]}};
+ while(i<w.length){let f=null,L=Math.min(40,w.length-i);for(;L>0;L--){const k=w.slice(i,i+L).join(" ");if(VOZ[k]){f=VOZ[k];break}}if(f){flush();out.push({f});i+=L}else miss.push(w[i++])}flush();return out}
+function vbuf(f){if(!VBUF[f])VBUF[f]=fetch("voz/"+f+".mp3").then(r=>r.arrayBuffer()).then(a=>actx.decodeAudioData(a)).catch(()=>null);return VBUF[f]}
+let vozSrc=[],vozAn=null,vozRaf=0;
+function vozStop(){vozSrc.forEach(x=>{try{x.stop()}catch(e){}});vozSrc=[];cancelAnimationFrame(vozRaf);if(P3)P3.amp(null)}
+function ttsOnce(txt,id){return new Promise(res=>{let ok=false;const fin=()=>{if(!ok){ok=true;res()}};setTimeout(fin,txt.length*80+1500);
+ try{if(!spkVoice)pickVoice();const u=new SpeechSynthesisUtterance(txt);u.lang="es-ES";if(spkVoice)u.voice=spkVoice;u.rate=1.08;u.pitch=.85;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}})}
+async function vozSay(plain,id){const segs=vparse(plain);if(!segs.some(x=>x.f))return false;
+ const bufs=await Promise.all(segs.map(x=>x.f?vbuf(x.f):null));if(id!==tourN)return true;
+ if(!vozAn){vozAn=actx.createAnalyser();vozAn.fftSize=512;const g=actx.createGain();g.gain.value=1;vozAn.connect(g).connect(actx.destination)}
+ const data=new Float32Array(vozAn.fftSize);const lv=()=>{vozAn.getFloatTimeDomainData(data);let e=0;for(const v of data)e+=v*v;const r=Math.sqrt(e/data.length);if(P3)P3.amp(Math.min(1,r*5.5));vozRaf=requestAnimationFrame(lv)};lv();
+ for(let i=0;i<segs.length;i++){if(id!==tourN)return true;const b=bufs[i];
+  if(b){await new Promise(res=>{const s=actx.createBufferSource();s.buffer=b;s.connect(vozAn);vozSrc.push(s);s.onended=()=>{vozSrc=vozSrc.filter(x=>x!==s);res()};s.start(actx.currentTime+.02);setTimeout(res,b.duration*1000+800)})}
+  else if(segs[i].t){if(P3)P3.amp(null);await ttsOnce(segs[i].t,id)}}
+ cancelAnimationFrame(vozRaf);if(P3)P3.amp(null);return true}
+function say(txt,pose,done,g){if(g===undefined)g=anyG();txt=quesitoTu(txt.replace(/\{I\}/g,()=>esc(insR(g))),g);const b=$("pbub"),id=++tourN;vozStop();b.classList.remove("hidden");b.innerHTML=txt;void b.offsetWidth;b.style.animation="none";void b.offsetWidth;b.style.animation="";
+ const dd=document.createElement("div");dd.innerHTML=txt.replace(/<\/b>/g,"</b>. ");const plain=dd.textContent;if(P3){P3.talk(true);P3.pose(pose||"idle")}let fin=false;const end=()=>{if(fin||id!==tourN)return;fin=true;if(P3)P3.talk(false);done&&setTimeout(()=>{if(id===tourN)done()},650)};
  const fb=setTimeout(end,plain.length*68+2200);
- try{speechSynthesis.cancel();if(!spkVoice)pickVoice();const u=new SpeechSynthesisUtterance(plain.replace(/[^\p{L}\p{N}\s.,;:¿?¡!'()-]/gu,""));u.lang="es-ES";if(spkVoice)u.voice=spkVoice;u.rate=1.08;u.pitch=.85;
-  let started=false;u.onstart=()=>{started=true;clearTimeout(fb)};u.onend=()=>{if(started)end()};u.onerror=()=>{};speechSynthesis.speak(u);
-  setTimeout(()=>{if(!started&&!speechSynthesis.speaking){}},1500)}catch(e){}}
+ const oldTTS=()=>{try{speechSynthesis.cancel();if(!spkVoice)pickVoice();const u=new SpeechSynthesisUtterance(plain.replace(/[^\p{L}\p{N}\s.,;:¿?¡!'()-]/gu,""));u.lang="es-ES";if(spkVoice)u.voice=spkVoice;u.rate=1.08;u.pitch=.85;
+  let started=false;u.onstart=()=>{started=true;clearTimeout(fb)};u.onend=()=>{if(started)end()};u.onerror=()=>{};speechSynthesis.speak(u)}catch(e){}};
+ if(VOZ&&actx&&actx.state==="running"){clearTimeout(fb);const fb2=setTimeout(end,plain.length*120+8000);vozSay(plain,id).then(ok=>{if(id!==tourN)return;if(ok){clearTimeout(fb2);end()}else{clearTimeout(fb2);oldTTS();setTimeout(end,plain.length*68+2200)}}).catch(()=>{clearTimeout(fb2);end()})}
+ else oldTTS()}
 let prsK="",prsTalk=false,prsHide=null;const STAGE=["lobby","tour","win"];
 function prsVis(){const p=$("prs");if(!p)return;const on=STAGE.includes(S.ph)||prsTalk;p.classList.toggle("off",!on);p.classList.toggle("big",S.ph==="tour");p.classList.toggle("up",S.ph==="card");if(P3&&on)P3.show(true);if(P3&&!on)setTimeout(()=>{if(!(STAGE.includes(S.ph)||prsTalk))P3.show(false)},700)}
 function prsUpd(){if(!$("prs"))return;prsVis();
@@ -617,7 +635,7 @@ const PL={
  dice:["¡Casilla del dado! Tirad otra vez, {I}.","Dado gratis para {T}. Qué suerte tienen algunos, {I}."],
  pw:{squirt:"¡Squirt en los ojos para {V}! A ciegas, {I}.",trucado:"¡Dado en el ano para {V}! Eso tiene que doler, {I}.",porro:"¡Oh Dios! {V} se ha convertido en peruano, {I}.",resaca:"Resacón para {V}. Menos tiempo y más dolor de cabeza, {I}.",gayumbos:"¡Corrida en la cara para {V}! A limpiarse, {I}, que pierden el turno.",gatillazo:"Ese agujero no es, {I}. Aunque la metáis, no repetís.",pota:"¡Eduardo os ha potado encima mientras dormíais, {V}! Para atrás, {I}."}};
 const fillP=(t,o)=>t.replace(/\{(\w)\}/g,(m,k)=>o[k]!=null?esc(String(o[k])):m);
-function shutUp(){tourN++;try{speechSynthesis.cancel()}catch(e){}if(P3)P3.talk(false);$("pbub").classList.add("hidden")}
+function shutUp(){tourN++;vozStop();try{speechSynthesis.cancel()}catch(e){}if(P3)P3.talk(false);$("pbub").classList.add("hidden")}
 const firstOf=f=>{for(let i=0;i<N;i++)if(f(T[i],i))return i;return START};
 function tourSteps(){const cat=c=>firstOf((q,i)=>q.cat===c&&!q.disc&&OUT.includes(i)),dsc=firstOf(q=>q.disc),V=(i,z)=>({x:T[i].x,y:T[i].y,z:z||2});
  return[
@@ -836,7 +854,7 @@ else{
  $("lorefile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(_){alert("Ese archivo no es un JSON válido.");return}const L=normLore(o);if(!L){alert("No he encontrado cartas en ese archivo.");return}LORE=L;usedL.forEach(s=>s.clear());try{localStorage.setItem("mpjm-lore",t)}catch(_){}loreUI()});e.target.value=""};
  $("lorerm").onclick=()=>{LORE=null;try{localStorage.removeItem("mpjm-lore");localStorage.removeItem("mpjm-pw")}catch(_){}loreUI()};
  $("hstart").onclick=()=>{if(S.ph==="lobby")startGame(true)};
- import("./host3d.js?v="+VER).then(m=>{P3=m.init($("prs3"));prsK="";prsUpd()}).catch(e=>{$("prs3").textContent="🤵"});renderHost();setInterval(tickHost,250);setInterval(sweep,5000);hostNet();
+ vozLoad();import("./host3d.js?v="+VER).then(m=>{P3=m.init($("prs3"));prsK="";prsUpd()}).catch(e=>{$("prs3").textContent="🤵"});renderHost();setInterval(tickHost,250);setInterval(sweep,5000);hostNet();
 
  $("sndon").onclick=()=>{};const first=()=>{ac();$("sndon").remove();if(musOn)musSet(true);removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true)};addEventListener("pointerdown",first,true);addEventListener("keydown",first,true);
 }
