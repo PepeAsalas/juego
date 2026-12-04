@@ -237,7 +237,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="22";
+const VER="23";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -448,7 +448,7 @@ function doMove(k){
 }
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
  let x=null,alt=0;const mem=players(S.t);
- if(cat===4){const P=PAREJA.concat(LORE?LORE.P:[]),others=mem.filter(p=>p!==pl[perf]),pool=others.length?others:Object.values(pl).filter(p=>p.on&&p!==pl[perf]),y=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,nm=y?y.name:"tu pareja";x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm),"Contesta "+((pl[perf]||{}).name||"quien tiene la carta")+" y "+nm+" dice si acierta","p"]}
+ if(cat===4){const P=PAREJA.concat(LORE?LORE.P:[]),others=mem.filter(p=>p!==pl[perf]),pool=others.length?others:Object.values(pl).filter(p=>p.on&&p!==pl[perf]),y=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,nm=y?y.name:"tu pareja";const gg=y?gOf(y.av):"";x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm).replace(/(\p{L}+)o\/a\b/gu,(m,w)=>gg==="f"?w+"a":gg==="m"?w+"o":m),"Contesta "+((pl[perf]||{}).name||"quien tiene la carta")+" y "+nm+" dice si acierta","p"]}
  if(!x)x=drawLore(cat);if(!x&&cat===5){S.msg="🔒 Las cartas del grupo están bloqueadas: poned la contraseña en ⚙️. "+S.teams[S.t].n+" tira otra vez.";next("roll");pub();return}
  S.card={t0:Date.now(),cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}const cu=S.teams[S.t].cu;if(cu&&cu.resaca){delete cu.resaca;S.card.dur=Math.round(S.card.dur/2);S.card.rs=1}S.msg="";pub()}
 function startTimer(){if(!S.card||S.card.go)return;S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
