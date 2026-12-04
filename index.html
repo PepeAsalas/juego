@@ -23,22 +23,28 @@ input{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2p
 #host{padding:16px max(2vw,12px);max-width:1400px;margin:auto}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .top h1{font-size:clamp(18px,2.2vw,30px);flex:1 1 400px;text-wrap:balance}
-.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:6px;aspect-ratio:10/7;width:100%;max-width:calc((100vh - 110px)*10/7);margin:auto;position:relative;background:var(--felt);border-radius:22px;padding:10px;box-shadow:0 20px 60px #0008,inset 0 0 0 3px var(--line)}
-.sq{border-radius:10px;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:4px 6px;font-size:clamp(9px,1vw,13px);font-weight:900;color:#1b0d1f;box-shadow:inset 0 -5px 0 #0003,inset 0 2px 0 #fff5}
+#host{max-width:1600px}.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}@media(max-width:900px){.lay{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:12px}.side .qr{flex:none;padding:6px}.side .qr img,.side .qr canvas{width:110px!important}.box:empty{display:none}.side .box{background:var(--felt);border-radius:16px;padding:12px 14px}
+.wrap{position:relative}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:8px;aspect-ratio:9/7;width:100%;max-width:calc((100vh - 110px)*9/7);margin:auto;background:radial-gradient(circle at 30% 20%,#3a1c42,#22102a 70%);position:relative;background:var(--felt);border-radius:22px;padding:10px;box-shadow:0 20px 60px #0008,inset 0 0 0 3px var(--line)}
+.sq{border-radius:14px;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:4px 6px;font-size:clamp(9px,1vw,13px);font-weight:900;color:#1b0d1f;box-shadow:inset 0 -5px 0 #0003,inset 0 2px 0 #fff5}
 .sq .n{opacity:.6}
+.sq.q::after{content:"?";font-family:Bungee;font-size:clamp(16px,2.4vw,34px);inset:0;display:grid;place-items:center;text-shadow:0 3px 0 #0006;position:absolute;color:#fff}.sq.x{transform:scale(1.08)}
 .sq.star::after{content:"★";position:absolute;top:2px;right:6px;font-size:clamp(14px,1.8vw,26px);color:#fff;text-shadow:0 2px 0 #0005}
-.sq.start{background:#fff6ea!important}
-.center{grid-column:2/10;grid-row:2/7;border-radius:16px;padding:clamp(10px,2vw,26px);display:flex;gap:20px;align-items:center;justify-content:center;text-align:center;flex-direction:column;background:radial-gradient(circle at 50% 40%,#3a1c42,#22102a)}
+.sq.start,.sq.goal{background:#fff6ea!important;font-family:Bungee;font-weight:400}.sq.goal{background:repeating-conic-gradient(#fff 0 25%,#1b0d1f 0 50%) 0 0/16px 16px!important;color:#fff;text-shadow:0 0 4px #000;justify-content:center;align-items:center}
+.sq.goal span{background:#1b0d1f;padding:2px 6px;border-radius:6px}
+.deco{grid-column:2/9;display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(10px,1.2vw,15px);color:var(--dim);font-weight:800;flex-wrap:wrap}.deco i{width:12px;height:12px;border-radius:4px;display:inline-block;margin-right:4px;vertical-align:-1px}
+.center{position:absolute;inset:6%;z-index:9;box-shadow:0 30px 80px #000c,0 0 0 3px var(--line);border-radius:22px;padding:clamp(10px,2vw,26px);display:flex;gap:20px;align-items:center;justify-content:center;text-align:center;flex-direction:column;background:radial-gradient(circle at 50% 40%,#3a1c42,#22102a)}
 .tok{position:absolute;width:clamp(18px,2.6vw,36px);aspect-ratio:1;border-radius:50%;border:3px solid #1b0d1f;box-shadow:0 4px 0 #0007;transition:left .22s ease,top .22s ease;z-index:5;display:grid;place-items:center;font-weight:900;font-size:clamp(9px,1.1vw,15px);color:#1b0d1f}
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
 .team{background:var(--felt);border-radius:16px;padding:12px 14px;border:3px solid transparent}
 .team.turn{border-color:var(--c);box-shadow:0 0 24px -4px var(--c)}
 .team h3{margin:0 0 4px;font-family:Bungee,sans-serif;font-weight:400;color:var(--c)}
-.discs{display:flex;gap:6px;margin:6px 0}
+.prog{height:8px;border-radius:9px;background:#0005;margin:6px 0 2px;overflow:hidden}.prog i{display:block;height:100%;border-radius:9px;transition:width .3s}
 .disc{width:22px;height:22px;border-radius:50%;border:2px dashed var(--line)}
 .disc.on{border:2px solid #fff}
 .ppl{color:var(--dim);font-size:14px}
-.die{width:86px;height:86px;border-radius:18px;background:#fff6ea;color:#1b0d1f;display:grid;place-items:center;font-family:Bungee;font-size:52px;box-shadow:0 8px 0 #0006}
+.side .die{margin:8px auto}.die{width:86px;height:86px;border-radius:18px;background:#fff6ea;color:#1b0d1f;display:grid;place-items:center;font-family:Bungee;font-size:52px;box-shadow:0 8px 0 #0006}
 .die.roll{animation:tumble .5s linear infinite}
 @keyframes tumble{to{transform:rotate(360deg) scale(1.05)}}
 .cat{display:inline-block;padding:6px 14px;border-radius:999px;color:#1b0d1f;font-weight:900}
@@ -74,8 +80,10 @@ input{font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2p
 
 <div id="host" class="hidden">
   <div class="top"><h1>El mejor puto juego de mesa que has visto en tu puta vida, cabrón hijo de puta</h1><span id="conn" class="small">Conectando…</span></div>
-  <div class="board" id="board"><div class="center" id="center"></div></div>
-  <div class="teams" id="teams"></div>
+  <div class="lay"><div class="wrap"><div class="board" id="board"></div><div class="center hidden" id="center"></div></div>
+  <aside class="side"><div class="box" style="display:flex;gap:12px;align-items:center"><div class="qr" id="qr"></div><div class="small">Escanea para unirte o volver a entrar<br>Sala <b id="code"></b></div></div>
+  <div class="box" id="turn"></div><div class="teams" id="teams" style="margin:0;grid-template-columns:1fr"></div>
+  <button id="reset" style="background:var(--line);color:var(--ink)">Reiniciar partida</button></aside></div>
 </div>
 
 <div id="phone" class="hidden"></div>
@@ -97,9 +105,10 @@ const DECK=[
  [["¿Qué rango militar llegó a tener Hitler en la Primera Guerra Mundial?","Cabo"],["¿Cómo se llamaba la perra pastor alemán de Hitler?","Blondi"],["¿Cómo se llamó la invasión alemana de la URSS en 1941?","Operación Barbarroja"],["¿Qué marca de moda alemana fabricó uniformes para el partido nazi?","Hugo Boss"],["¿Qué droga, llamada Pervitin, tomaban los soldados alemanes en la Segunda Guerra Mundial?","Metanfetamina"],["¿Qué Papa estuvo de joven en las Juventudes Hitlerianas?","Benedicto XVI"],["¿Cuánto duró la guerra más corta de la historia, entre Reino Unido y Zanzíbar?","Unos 38 minutos"],["¿Qué emperador romano quiso nombrar cónsul a su caballo?","Calígula"],["¿Cuál fue el primer país en dar el voto a las mujeres a nivel nacional?","Nueva Zelanda (1893)"],["¿Cuántos corazones tiene un pulpo?","Tres"],["¿De qué color es la sangre de un pulpo?","Azul"],["¿Qué país tiene más pirámides que Egipto?","Sudán"],["¿Cuál es la capital de Kazajistán?","Astaná"],["¿Dónde nació Freddie Mercury?","En Zanzíbar (hoy Tanzania)"],["¿Cuántos países hacen frontera con Alemania?","Nueve"],["¿Qué animal tiene huellas dactilares casi idénticas a las humanas?","El koala"],["Botánicamente, ¿cuál es una baya: el plátano o la fresa?","El plátano"],["¿Cuál es el hueso más pequeño del cuerpo humano?","El estribo (en el oído)"],["¿En qué planeta un día dura más que un año?","Venus"],["¿Quién fue el último zar de Rusia?","Nicolás II"],["¿En qué ciudad mataron al archiduque Francisco Fernando, chispa de la Primera Guerra Mundial?","Sarajevo"],["¿Qué cantante apareció muerta en la bañera de un hotel en 2012?","Whitney Houston"],["¿Cómo se llama el miedo a quedarse sin móvil?","Nomofobia"],["¿Cuántos años duró la dictadura de Franco (desde el final de la Guerra Civil)?","36 años (1939–1975)"],["¿Qué país europeo no tiene ejército pero sí guardia de un país extranjero (la Guardia Suiza)?","El Vaticano"],["¿Qué líder soviético se llevó la URSS a la tumba en 1953?","Stalin"],["¿Cuál es el único país del mundo con una bandera no rectangular?","Nepal"],["¿En qué año murió Hitler?","1945"],["¿Cómo se llamaba el dirigible alemán que ardió en 1937?","Hindenburg"],["¿Qué idioma tiene más hablantes nativos después del chino mandarín?","El español"]],
  ["Sandstorm (Darude)","Himno de la Champions League","Paquito el Chocolatero","El tono de Nokia","La Internacional","Intro de Juego de Tronos","Intro de Los Simpson","Never Gonna Give You Up","Barbie Girl","Lambada","Ievan Polkka","Cotton Eye Joe","Mr. Saxobeat","Dragostea Din Tei","Bella Ciao","Mambo No. 5","The Final Countdown","Seven Nation Army","Tetris (Korobéiniki)","Ghostbusters","Himno de la Unión Soviética","Cara al sol","Sonido de inicio de Windows XP","Intro de Pokémon","Música de La Pantera Rosa","Marcha Imperial (Star Wars)","Asereje","Saturday Night (Whigfield)"]];
 const TC=["#ffd23f","#3df2c5","#ff7ad9","#ffffff"];
-const N=30;
-const sqCat=i=>i%3===2?((i-2)/3)%5:(i*2+1)%5;
-const isStar=i=>i%3===2;
+const PATH=[];for(let r=0;r<7;r++){if(r%2){PATH.push([r,r%4===1?8:0]);continue}const row=[...Array(9).keys()];if(r%4===2)row.reverse();row.forEach(c=>PATH.push([r,c]))}
+const N=PATH.length;
+const isQ=i=>i%6===4;
+const sqCat=i=>isQ(i)?-1:(i*2+1)%5;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const SALA=new URLSearchParams(location.search).get("sala");
@@ -111,33 +120,32 @@ const JOIN=location.origin+location.pathname+"?sala="+CODE;
 
 /* ============ HOST ============ */
 let S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null;
-function fresh(k=2){return{ph:"lobby",id:1,t:0,die:0,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:TC[i],pos:0,d:[]})),card:null,msg:"",win:-1}}
+function fresh(k=2){return{ph:"lobby",id:1,t:0,die:0,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:TC[i],pos:0})),card:null,msg:"",win:-1}}
 function save(){try{localStorage.setItem("mpjm",JSON.stringify(S))}catch(e){}}
-function load(){try{const v=JSON.parse(localStorage.getItem("mpjm"));if(v&&v.teams)return v}catch(e){}return fresh()}
-function pub(){S.now=Date.now();save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
+function load(){try{const v=JSON.parse(localStorage.getItem("mpjm"));if(v&&v.teams){v.teams.forEach(t=>t.pos=Math.min(t.pos||0,N-1));return v}}catch(e){}return fresh()}
+function pub(){S.now=Date.now();S.pl=Object.values(pl).map(p=>[p.name,p.team]);save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 function drawCard(cat){const d=DECK[cat];if(used[cat].size>=d.length)used[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(used[cat].has(i));used[cat].add(i);return i}
 function players(team){return Object.values(pl).filter(p=>p.team===team)}
 function doRoll(perf){
  if(S.ph!=="roll")return;
  const tm=S.teams[S.t];
- if(tm.d.length>=5){startCard(Math.floor(Math.random()*5),perf,true);return}
+ if(tm.pos>=N-1){startCard(Math.floor(Math.random()*5),perf,true);return}
  next("move");S.die=0;S.perf=perf;pub();
  let k=0;const spin=setInterval(()=>{S.die=1+Math.floor(Math.random()*6);renderHost();if(++k>8){clearInterval(spin);step(1+Math.floor(Math.random()*6))}},70);
 }
 function step(n){
  S.die=n;S.rolled=true;pub();let left=n;
- clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=(tm.pos+1)%N;left--;pub();
-  if(!left){clearInterval(animT);const p=tm.pos;startCard(p===0?Math.floor(Math.random()*5):sqCat(p),S.perf,false)}},380);
+ clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=Math.min(tm.pos+1,N-1);left--;pub();
+  if(!left||tm.pos===N-1){clearInterval(animT);const p=tm.pos,fin=p===N-1;if(fin)S.msg="¡"+tm.n+" ha llegado a la meta! Prueba final.";startCard(fin||sqCat(p)<0?Math.floor(Math.random()*5):sqCat(p),S.perf,fin)}},380);
 }
-function startCard(cat,perf,final){next("card");const ms=CATS[cat].t*1000;ink=[];S.card={cat,i:drawCard(cat),perf,dur:ms,end:0,go:false,final,star:!final&&isStar(S.teams[S.t].pos)};S.msg="";pub()}
+function startCard(cat,perf,final){next("card");const ms=CATS[cat].t*1000;ink=[];S.card={cat,i:drawCard(cat),perf,dur:ms,end:0,go:false,final};pub()}
 function startTimer(){S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card;
  if(ok){
   if(c.final){next("win");S.win=S.t;S.msg=tm.n+" ha ganado";pub();return}
-  if(c.star&&!tm.d.includes(c.cat)){tm.d.push(c.cat);S.msg="¡"+tm.n+" gana el disco de "+CATS[c.cat].n+"! Vuelve a tirar."}
-  else S.msg="¡Acertado! "+tm.n+" vuelve a tirar.";
+  S.msg="¡Acertado! "+tm.n+" vuelve a tirar.";
  }else{S.msg="Fallado. Turno del siguiente equipo.";S.t=(S.t+1)%S.teams.length}
  S.card=null;next("roll");pub();
 }
@@ -147,13 +155,16 @@ function onAct(peer,a){
  if(a.t==="go"&&S.ph==="card"&&S.card&&!S.card.go&&S.card.perf===peer.peer)startTimer();
  if((a.t==="ok"||a.t==="ko")&&S.ph==="card"&&S.card&&S.card.perf===peer.peer)resolve(a.t==="ok");
 }
-function boardPos(i){ // 30 casillas por el borde de 10x7, sentido horario desde arriba-izquierda
- if(i<10)return[0,i];if(i<15)return[i-9,9];if(i<25)return[6,24-i];return[30-i,0]}
+const boardPos=i=>PATH[i];
 function buildBoard(){
  const b=$("board");
  for(let i=0;i<N;i++){const[r,c]=boardPos(i),d=document.createElement("div");
-  d.className="sq"+(isStar(i)?" star":"")+(i===0?" start":"");d.style.gridRow=r+1;d.style.gridColumn=c+1;
-  d.style.background=CATS[sqCat(i)].c;d.innerHTML=i===0?'<span>SALIDA</span>':'<span class="n">'+i+'</span>';d.id="sq"+i;b.appendChild(d)}
+  d.className="sq"+(isQ(i)?" q":"")+(i===0?" start":"")+(i===N-1?" goal":"");d.style.gridRow=r+1;d.style.gridColumn=c+1;
+  d.style.background=isQ(i)?"conic-gradient("+CATS.map((K,k)=>K.c+" "+k*20+"% "+(k+1)*20+"%").join(",")+")":CATS[sqCat(i)].c;d.innerHTML=i===0?'<span>SALIDA</span>':i===N-1?'<span>META</span>':'<span class="n">'+i+'</span>';d.id="sq"+i;b.appendChild(d)}
+ const dc=(row,col,html)=>{const d=document.createElement("div");d.className="deco";d.style.gridRow=row;d.style.gridColumn=col;d.innerHTML=html;b.appendChild(d)};
+ dc(2,"1/9",'<span class="big" style="font-size:clamp(12px,1.6vw,22px);color:var(--ink)">El mejor puto juego de mesa</span>');
+ dc(4,"2/10",CATS.map(K=>'<span><i style="background:'+K.c+'"></i>'+K.n+'</span>').join("")+'<span><i style="background:conic-gradient(#ff9a1f,#3d8bff,#ff3d6a,#25c46f,#a45bff)"></i>Sorpresa</span>');
+ dc(6,"1/9",'<span>Si aciertas, vuelves a tirar · Llega a la META y supera la prueba final</span>');
 }
 function placeTokens(){
  const b=$("board"),br=b.getBoundingClientRect();
@@ -161,18 +172,19 @@ function placeTokens(){
   t.style.background=tm.c;t.textContent=k+1;const r=$("sq"+tm.pos).getBoundingClientRect(),sz=t.offsetWidth;
   t.style.left=(r.left-br.left+4+(k%2)*(sz*.8))+"px";t.style.top=(r.top-br.top+4+Math.floor(k/2)*(sz*.8))+"px"});
  for(let k=S.teams.length;k<4;k++)$("tok"+k)?.remove();
+ for(let i=0;i<N;i++)$("sq"+i).classList.toggle("x",S.teams.some(t=>t.pos===i)&&S.teams[S.t].pos===i&&S.ph!=="lobby");
 }
-function qrBox(){return '<div><div class="qr" id="qr"></div><p class="small">Escanea para unirte · sala <b>'+CODE+'</b></p></div>'}
+
 function renderHost(){
- const C=$("center"),tm=S.teams[S.t];
+ const C=$("center"),tm=S.teams[S.t];C.classList.toggle("hidden",S.ph==="roll"||S.ph==="move");$("turn").innerHTML="";
  if(S.ph==="lobby"){
-  C.innerHTML='<div class="row" style="align-items:center;gap:28px">'+qrBox()+'<div class="setup" style="text-align:left"><h2 style="font-size:24px">Montad los equipos</h2><label>Número de equipos</label><div class="row" style="justify-content:flex-start">'+[2,3,4].map(k=>'<button data-k="'+k+'" style="'+(S.teams.length===k?"":"background:var(--line);color:var(--ink)")+'">'+k+'</button>').join("")+'</div>'+S.teams.map((t,k)=>'<label>Nombre equipo '+(k+1)+'</label><input data-tn="'+k+'" value="'+esc(t.n)+'" maxlength="24">').join("")+'<p><button id="go">¡A jugar!</button></p></div></div>';
-  if(window.QRCode)new QRCode($("qr"),{text:JOIN,width:400,height:400});
+  C.innerHTML='<div class="row" style="align-items:center;gap:28px"><div><div class="qr" id="qrbig"></div><p class="small">Escaneadlo con el móvil</p></div><div class="setup" style="text-align:left"><h2 style="font-size:24px">Montad los equipos</h2><label>Número de equipos</label><div class="row" style="justify-content:flex-start">'+[2,3,4].map(k=>'<button data-k="'+k+'" style="'+(S.teams.length===k?"":"background:var(--line);color:var(--ink)")+'">'+k+'</button>').join("")+'</div>'+S.teams.map((t,k)=>'<label>Nombre equipo '+(k+1)+'</label><input data-tn="'+k+'" value="'+esc(t.n)+'" maxlength="24">').join("")+'<p><button id="go">¡A jugar!</button></p></div></div>';
+  if(window.QRCode)new QRCode($("qrbig"),{text:JOIN,width:400,height:400});
   C.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const old=S.teams;S=fresh(k);S.teams.forEach((t,i)=>{if(old[i])t.n=old[i].n});pub()});
   C.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{S.teams[+i.dataset.tn].n=i.value.trim()||"Equipo";pub()});
   $("go").onclick=()=>{S.t=0;next("roll");S.msg="";pub()};
  }else if(S.ph==="roll"||S.ph==="move"){
-  C.innerHTML='<div class="small">'+esc(S.msg)+'</div><h2 style="font-size:clamp(22px,3vw,40px);color:'+tm.c+'">Turno de '+esc(tm.n)+'</h2><div class="die'+(S.ph==="move"&&!S.rolled?" roll":"")+'">'+(S.die||"?")+'</div>'+(S.ph==="roll"?'<p class="small">'+(tm.d.length>=5?"¡Tenéis los 5 discos! Pulsad para la prueba final.":"Tirad desde el móvil del equipo")+'</p><button id="hroll">Tirar desde aquí</button>':"");
+  $("turn").innerHTML='<div class="small">'+esc(S.msg)+'</div><h2 style="font-size:clamp(22px,3vw,40px);color:'+tm.c+'">Turno de '+esc(tm.n)+'</h2><div class="die'+(S.ph==="move"&&!S.rolled?" roll":"")+'">'+(S.die||"?")+'</div>'+(S.ph==="roll"?'<p class="small">'+(tm.pos>=N-1?"¡Estáis en la meta! Toca la prueba final.":"Tirad desde el móvil del equipo")+'</p><button id="hroll">Tirar desde aquí</button>':"");
   if(S.ph==="roll"){S.rolled=false;$("hroll").onclick=()=>doRoll("host")}
  }else if(S.ph==="card"){
   const c=S.card,K=CATS[c.cat];const perfName=c.perf==="host"?null:(pl[c.perf]?.name||"un jugador");
@@ -192,7 +204,7 @@ function renderHost(){
  renderTeams();
 }
 function renderTeams(){
- $("teams").innerHTML=S.teams.map((t,k)=>'<div class="team'+(k===S.t&&S.ph!=="lobby"?" turn":"")+'" style="--c:'+t.c+'"><h3>'+esc(t.n)+'</h3><div class="discs">'+CATS.map((K,ci)=>'<span class="disc'+(t.d.includes(ci)?" on":"")+'" style="'+(t.d.includes(ci)?"background:"+K.c:"")+'" title="'+K.n+'"></span>').join("")+'</div><div class="ppl">'+(players(k).map(p=>esc(p.name)).join(", ")||"Nadie aún")+'</div></div>').join("");
+ $("teams").innerHTML=S.teams.map((t,k)=>'<div class="team'+(k===S.t&&S.ph!=="lobby"?" turn":"")+'" style="--c:'+t.c+'"><h3>'+esc(t.n)+'</h3><div class="prog"><i style="width:'+Math.round(t.pos/(N-1)*100)+'%;background:'+t.c+'"></i></div><div class="small">Casilla '+t.pos+' de '+(N-1)+'</div><div class="ppl">'+(players(k).map(p=>esc(p.name)).join(", ")||"Nadie aún")+'</div></div>').join("");
  placeTokens();
 }
 function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,600);x.lineWidth=7;x.lineCap=x.lineJoin="round";x.strokeStyle="#1b0d1f";
@@ -201,7 +213,7 @@ function cardText(c){const d=DECK[c.cat][c.i];if(c.cat===2)return d[0]+" — pro
 function tickHost(){const t=$("tmr");if(t&&S.card){if(!S.card.go){t.textContent='';return}const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));t.textContent=s;t.style.color=s<=10?"#ff3d6a":""}}
 
 /* ============ PHONE ============ */
-let flip=0,me={name:"",team:null},seq=0,H=null,hostAt=0,revealQ=false;
+let dOpen=false,flip=0,me={name:"",team:null},seq=0,H=null,hostAt=0,revealQ=false;
 try{Object.assign(me,JSON.parse(localStorage.getItem("mpjm-me"))||{})}catch(e){}
 let hc=null;function sendAct(t){if(!H||!hc||!hc.open)return;seq=Math.max(seq+1,Date.now());hc.send({t:"act",a:{k:seq,t,id:H.id}})}
 function setMe(){try{localStorage.setItem("mpjm-me",JSON.stringify(me))}catch(e){}hello();renderPhone()}
@@ -221,7 +233,7 @@ function renderPhone(){
  else if(H.ph==="win")h+='<h1 style="color:'+H.teams[H.win].c+'">¡'+esc(H.teams[H.win].n)+' gana!</h1><p>'+(H.win===me.team?"Sois leyenda.":"Mala suerte, perdedores.")+'</p>';
  else if(H.ph==="roll"||H.ph==="move"){
   h+='<p class="small">'+esc(H.msg)+'</p><h1 style="color:'+tm.c+'">Turno de '+esc(tm.n)+'</h1>';
-  if(H.ph==="roll"&&mine)h+='<button class="huge" id="roll" style="background:'+tm.c+'">'+(tm.d.length>=5?"PRUEBA FINAL":"🎲 TIRAR")+'</button><p class="small">Quien tira hace la prueba.</p>';
+  if(H.ph==="roll"&&mine)h+='<button class="huge" id="roll" style="background:'+tm.c+'">'+(tm.pos>=N-1?"PRUEBA FINAL":"🎲 TIRAR")+'</button><p class="small">Quien tira hace la prueba.</p>';
   else if(H.ph==="move")h+='<div class="big" style="font-size:64px;text-align:center">'+(H.die||"…")+'</div>';
   else h+='<p>Esperad vuestro turno.</p>';
  }else if(H.ph==="card"){
@@ -240,7 +252,12 @@ function renderPhone(){
     h+='<div class="big" style="text-align:center;font-size:40px" id="ptmr">'+left+'</div><div class="row"><button class="huge ok" id="ok" style="flex:1">Acertado</button><button class="huge ko" id="ko" style="flex:1">Fallado</button></div>';}
   }else h+='<span class="cat" style="background:'+K.c+'">'+K.n+'</span><h1 style="color:'+tm.c+'">'+(!c.go?"Cogiendo carta…":mine?"¡Adivinad!":esc(tm.n)+" está en ello")+'</h1><p>'+(mine?"Tu compañero tiene la carta.":"Vigilad que no hagan trampas.")+'</p><div class="big" style="font-size:40px" id="ptmr">'+left+'</div>';
  }
+ const ppl=H.pl||[];
+ h+='<details id="dt"'+(dOpen?" open":"")+' class="box" style="background:var(--felt);border-radius:16px;padding:12px 14px;margin-top:8px"><summary style="font-weight:900;cursor:pointer">Jugadores y equipos</summary>'+H.teams.map((t,k)=>'<p style="margin:8px 0 0"><b style="color:'+t.c+'">'+esc(t.n)+'</b><br><span class="small">'+(ppl.filter(q=>q[1]===k).map(q=>esc(q[0])).join(", ")||"Nadie")+'</span></p>').join("")+'<label class="small" style="display:block;margin-top:12px">Nombre de tu equipo</label><div style="display:flex;gap:8px"><input id="tnm" maxlength="24" value="'+esc(my.n)+'"><button id="tnb">OK</button></div><p><button id="chg2" style="background:var(--line);color:var(--ink);width:100%">Cambiar de nombre o equipo</button></p></details>';
  P.innerHTML=h;
+ $("dt").ontoggle=()=>dOpen=$("dt").open;
+ $("tnb").onclick=()=>{const n=$("tnm").value.trim();if(n&&hc&&hc.open)hc.send({t:"tn",name:n})};
+ $("chg2").onclick=()=>{me.team=null;renderPhone()};
  $("chg").onclick=e=>{e.preventDefault();me.ready=false;me.team=null;renderPhone()};
  $("roll")&&($("roll").onclick=()=>sendAct("roll"));
  $("ok")&&($("ok").onclick=()=>sendAct("ok"));$("ko")&&($("ko").onclick=()=>sendAct("ko"));
@@ -262,7 +279,10 @@ function tickPhone(){const t=$("ptmr");if(t&&H&&H.card){t.textContent=Math.max(0
 
 /* ============ ARRANQUE ============ */
 if(PHONE){$("phone").classList.remove("hidden");renderPhone();setInterval(tickPhone,500)}
-else{$("host").classList.remove("hidden");S=load();if(S.ph==="move"){S.ph="roll"}buildBoard();renderHost();setInterval(tickHost,250);addEventListener("resize",placeTokens)}
+else{$("host").classList.remove("hidden");S=load();if(S.ph==="move"){S.ph="roll"}buildBoard();$("code").textContent=CODE;if(window.QRCode)new QRCode($("qr"),{text:JOIN,width:300,height:300});
+ $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";clearInterval(animT);const n=S.teams.map(t=>t.n);S=fresh(n.length);S.teams.forEach((t,i)=>t.n=n[i]);pub();return}
+  b.dataset.c=1;b.textContent="¿Seguro? Pulsa otra vez para reiniciar";b.style.background="#ff3355";setTimeout(()=>{delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background=""},4000)};
+ renderHost();setInterval(tickHost,250);addEventListener("resize",placeTokens)}
 
 function hostNet(){
  if(!window.Peer){$("conn").textContent="Sin conexión: modo una sola pantalla";return}
@@ -271,12 +291,13 @@ function hostNet(){
  peer.on("connection",c=>{conns[c.peer]=c;
   c.on("open",()=>{S.now=Date.now();c.send({t:"s",s:S})});
   c.on("data",m=>{if(!m||typeof m!=="object")return;
-   if(m.t==="hi"){pl[c.peer]={name:String(m.name||"?").slice(0,20),team:+m.team};renderTeams()}
+   if(m.t==="tn"&&pl[c.peer]){const k=pl[c.peer].team,n=String(m.name||"").trim().slice(0,24);if(S.teams[k]&&n){S.teams[k].n=n;pub()}return}
+   if(m.t==="hi"){pl[c.peer]={name:String(m.name||"?").slice(0,20),team:+m.team};pub()}
    if((m.t==="draw"||m.t==="clr")&&S.ph==="card"&&S.card&&S.card.go&&S.card.cat===1&&S.card.perf===c.peer){
     if(m.t==="clr")ink=[];else if(Array.isArray(m.p)){const pts=m.p.filter(q=>Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])).slice(0,200);if(m.n||!ink.length)ink.push(pts);else ink[ink.length-1].push(...pts)}
     redrawInk();return}
    if(m.t==="act"&&pl[c.peer]){const a=m.a||{};if(a.k>(last[c.peer]||0)){last[c.peer]=a.k;onAct({peer:c.peer,presence:pl[c.peer]},a)}}});
-  c.on("close",()=>{delete conns[c.peer];delete pl[c.peer];renderTeams()})});
+  c.on("close",()=>{delete conns[c.peer];delete pl[c.peer];pub()})});
  peer.on("disconnected",()=>{$("conn").textContent="Reconectando…";setTimeout(()=>peer.reconnect(),1500)});
  peer.on("error",e=>{$("conn").textContent=e.type==="unavailable-id"?"Esta sala ya está abierta en otra pestaña":"Error de conexión: "+e.type;if(e.type==="unavailable-id")setTimeout(()=>location.reload(),4000)});
 }
@@ -285,7 +306,7 @@ function phoneNet(){
  const peer=new Peer();
  const go=()=>{hc=peer.connect("mpjm-"+SALA,{reliable:true});
   hc.on("open",()=>{net=true;hello();renderPhone()});
-  hc.on("data",m=>{if(m&&m.t==="s"){const nh=m.s;const same=H&&nh.id===H.id&&nh.ph===H.ph;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();if(!(same&&($("pcv")||$("fl"))))renderPhone()}});
+  hc.on("data",m=>{if(m&&m.t==="s"){const nh=m.s;const same=H&&nh.id===H.id&&nh.ph===H.ph;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();if(!(same&&($("pcv")||$("fl")))&&document.activeElement?.id!=="tnm")renderPhone()}});
   hc.on("close",()=>{net=false;H=null;renderPhone();setTimeout(go,2000)})};
  peer.on("open",id=>{myPeer=id;go()});
  peer.on("error",e=>{if(e.type==="peer-unavailable"){net=false;renderPhone();setTimeout(go,3000)}});
