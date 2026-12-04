@@ -111,6 +111,9 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .fgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;font-size:12px;line-height:1.1;min-height:0}
 .fgrid button.sel{background:#ffd23f}
+.rules{background:#fff;border:3px solid var(--ink);border-left:12px solid var(--c);border-radius:16px;padding:10px 14px;text-align:left;box-shadow:0 4px 0 var(--ink);max-width:640px}
+.rules .rt{font-family:"Titan One";font-size:18px}.rules p{margin:6px 0 0;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:15px;line-height:1.3}.rules .rq{font-size:13px;opacity:.75}
+.rules.big .rt{font-size:clamp(20px,2vw,30px)}.rules.big p{font-size:clamp(15px,1.4vw,21px)}.rules.big .rq{font-size:clamp(13px,1.1vw,17px)}
 .pawn .bd{width:120%;margin:-18% -10% 0;height:clamp(10px,1.4vw,22px);border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:var(--c);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10}
 .overlay>*{pointer-events:auto}
@@ -205,15 +208,17 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="13";
+const VER="14";
 const CATS=[
- {n:"Mímica",c:"#ff8a1f",t:60,help:"Con gestos. Ni una palabra, ni un sonido."},
- {n:"Dibujo",c:"#3d8bff",t:60,help:"Se dibuja en el móvil y sale en la tele. Ni letras ni números."},
- {n:"Prohibido",c:"#ff4d6d",t:60,help:"Descríbelo sin decir la palabra ni las prohibidas."},
- {n:"Preguntas",c:"#2fd47a",t:30,help:"El equipo da UNA sola respuesta consensuada."},
- {n:"Tararear",c:"#a66bff",t:60,help:"Tararéala sin letra. Solo 'na na na'."},
- {n:"¿Quién lo dijo?",c:"#ffd23f",t:30,help:"¿Lo dijo alguien del grupo o es inventado? Decid REAL o INVENTADO. Si es real, también quién lo dijo."}];
-const ALT5={n:"Una palabra",help:"Descríbelo diciendo UNA sola palabra cada vez. Nada de frases."},PHELP="Responde tu compañero/a de equipo. Quien tiene la carta dice si ha acertado.";
+ {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
+ {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
+ {n:"Prohibido",c:"#ff4d6d",t:60,help:"Quien tiene la carta describe la palabra sin decirla y sin decir ninguna de las palabras prohibidas que salen en su móvil. Si se le escapa una, fallado. 60 segundos."},
+ {n:"Preguntas",c:"#2fd47a",t:30,help:"La pregunta sale en la tele. El equipo tiene 30 segundos para dar UNA sola respuesta. La respuesta correcta solo la ve en el móvil quien tiene la carta."},
+ {n:"Tararear",c:"#a66bff",t:60,help:"Quien tiene la carta tararea la canción sin letra, solo 'na na na'. Su equipo tiene 60 segundos para decir cómo se llama."},
+ {n:"¿Quién lo dijo?",c:"#ffd23f",t:30,help:"Sale en la tele una frase de los chats del grupo. El equipo dice si es REAL (alguien la escribió de verdad) o INVENTADA. Si es real, también hay que acertar quién la dijo. 30 segundos."}];
+const PHELP="Es una pregunta sobre quien tiene la carta. Responde su compañero/a de equipo en voz alta y quien tiene la carta dice si ha acertado. 30 segundos.",FHELP="Sale una frase de un famoso en la tele. ¿La dijo de verdad o es inventada? El equipo responde REAL o INVENTADA. 30 segundos.";
+const FAMOSOS=[["Un vaso es un vaso y un plato es un plato","Mariano Rajoy",1],["It's very difficult todo esto","Mariano Rajoy",1],["Es el vecino el que elige al alcalde y es el alcalde el que quiere que sean los vecinos el alcalde","Mariano Rajoy",1],["Los españoles son muy españoles y mucho españoles","Mariano Rajoy",1],["Relaxing cup of café con leche in Plaza Mayor","Ana Botella",1],["¿Por qué no te callas?","Juan Carlos I",1],["Lo siento mucho, me he equivocado y no volverá a ocurrir","Juan Carlos I",1],["Yo por mi hija ma-to","Belén Esteban",1],["Puedo prometer y prometo","Adolfo Suárez",1],["Me gusta la fruta","Isabel Díaz Ayuso",1],["Si me queréis, irse","Lola Flores",1],["Next I'm buying Coca-Cola to put the cocaine back in","Elon Musk",1],["I like Hitler","Kanye West",1],["I could stand in the middle of Fifth Avenue and shoot somebody and I wouldn't lose any voters","Donald Trump",1],["Fistro pecador de la pradera","Chiquito de la Calzada",1],["Un euro es un euro, y cien céntimos también son un euro","Mariano Rajoy",0],["Las patatas bravas son de izquierdas","Isabel Díaz Ayuso",0],["The Netherlands is my favourite part of Denmark","Donald Trump",0],["Mars will have no taxes and no vegans","Elon Musk",0],["Yo el gazpacho me lo bebo a morro, como las señoras","Belén Esteban",0],["La monarquía es como el jamón: cuanto más vieja, mejor","Juan Carlos I",0],["Si os portáis bien, os dejo votar dos veces","Pedro Sánchez",0],["La tortilla con cebolla es de rojos","José María Aznar",0],["Me gusta la fruta, pero más el pescaíto frito","Isabel Díaz Ayuso",0],["Mis hijos van a estudiar en Harvard o en la cárcel, sin término medio","Belén Esteban",0],["I invented the word covfefe to confuse China","Donald Trump",0],["Manual de resistencia, capítulo dos: resistir más","Pedro Sánchez",0],["Hasta luego, pecador, que me voy a por tabaco","Chiquito de la Calzada",0],["The best thing about Spain is the siesta, I want one in the White House","Donald Trump",0],["Twitter was always a dating app for me","Elon Musk",0]];
+const usedF=new Set();function drawFam(){if(usedF.size>=FAMOSOS.length)usedF.clear();let i;do i=Math.floor(Math.random()*FAMOSOS.length);while(usedF.has(i));usedF.add(i);const q=FAMOSOS[i];return["«"+q[0]+"» — "+q[1],q[2]?"✅ REAL: lo dijo de verdad":"❌ INVENTADO","q","f"]}
 const PAREJA=["¿Qué pediría {X} en un kebab a las 5 de la mañana?","¿Qué emoji usa más {X}?","¿A qué famoso/a se tiraría {X} sin pensarlo?","¿Cuál es la mayor manía de {X}?","¿Qué le da más asco a {X}?","¿A quién del grupo llamaría {X} para esconder un cadáver?","¿Cuál es la canción que más ha quemado {X} este año?","¿Qué bebida pide {X} siempre?","¿Cuál es el mayor miedo de {X}?","¿Qué haría {X} con un millón de euros?","¿Qué serie ha visto {X} más veces?","¿Con qué personaje histórico se iría {X} de cañas?","¿Qué número de pie calza {X}?","¿Cuál es el plato estrella de {X} en la cocina?","¿Qué es lo primero que hace {X} al despertarse?","¿Cuál es el peor corte de pelo que ha llevado {X}?","¿Qué app usa más {X}?","¿Cuál es el insulto favorito de {X}?","¿Rubios/as o morenos/as? ¿Qué prefiere {X}?","¿Cuántos días aguantaría {X} sin móvil?","¿Qué haría {X} si fuera invisible un día?","¿Cuál es el sitio de Rotterdam favorito de {X}?","¿Qué es lo más caro que ha perdido {X} de fiesta?","¿Qué le pone de mala hostia a {X} en dos segundos?","¿Cuál es el peor regalo que ha recibido {X}?","¿A qué hora se acostó {X} anoche?","¿Qué asignatura o tarea odia más {X}?","¿Cuál es el placer culpable de {X}?","¿En qué gasta {X} el dinero de forma más absurda?","¿Qué frase repite {X} todo el rato?"];
 const ACC=[["","Nada"],["bigote","Bigote"],["diadema","Diadema"],["unicejo","Unicejo"],["gafas","Gafas de vacilón"],["gorra","Gorra"],["melena","Melena"],["corona","Corona"]],HOLD=[["","Nada",""],["oppo","Móvil","📱"],["nintendo","Consola","🎮"],["jarra","Jarra","🍺"],["balon","Balón","⚽"],["moto","Moto","🏍️"],["cubata","Cubata","🍹"],["kebab","Kebab","🌯"]];
 const ACCSVG={bigote:'<path d="M50 66C42 58 30 58 24 66C20 72 14 70 12 64C14 76 30 80 50 70C70 80 86 76 88 64C86 70 80 72 76 66C70 58 58 58 50 66Z" fill="#3a2414" stroke="#120a05" stroke-width="3"/>',diadema:'<path d="M8 42Q50-10 92 42" fill="none" stroke="#2b1d16" stroke-width="15" stroke-linecap="round"/><path d="M8 42Q50-10 92 42" fill="none" stroke="#ff4fa3" stroke-width="9" stroke-linecap="round"/><path d="M72 16L54 2 56 30ZM72 16L90 2 88 30Z" fill="#ff4fa3" stroke="#2b1d16" stroke-width="3"/><circle cx="72" cy="16" r="6" fill="#ff9ccf" stroke="#2b1d16" stroke-width="3"/>',unicejo:'<path d="M20 38Q36 24 50 33Q64 24 80 38L80 45Q64 33 50 41Q36 33 20 45Z" fill="#120a05"/>',gafas:'<g stroke="#111" stroke-width="4" fill="#111"><rect x="12" y="34" width="32" height="20" rx="9"/><rect x="56" y="34" width="32" height="20" rx="9"/><path d="M44 42H56"/></g><path d="M18 39h9M62 39h9" stroke="#fff9" stroke-width="4" stroke-linecap="round"/>',gorra:'<path d="M10 36Q12-4 50-4Q88-4 90 36Z" fill="#3d8bff" stroke="#2b1d16" stroke-width="4"/><path d="M48 34Q82 26 108 38Q82 46 48 38Z" fill="#2a64c4" stroke="#2b1d16" stroke-width="4"/>',melena:'<path d="M8 52Q0-8 50-4Q100-8 92 52L98 100Q82 92 80 62Q80 16 50 16Q20 16 20 62Q18 92 2 100Z" fill="#6b3f1f" stroke="#2b1d16" stroke-width="4"/>',corona:'<path d="M20 16L28-14 42 4 50-18 58 4 72-14 80 16Z" fill="#ffd23f" stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"/>'};
@@ -231,7 +236,7 @@ DECK.push(["Pablo Escobar","Fidel Castro","Una orgía","La Última Cena","Mr. Be
 const ICON=["🤚","✏️","🚫","❓","🎵","💬","🎲"];
 const AV=["🐷","🐸","🦄","💩","🤡","🐒","🍆","🍑","👹","🤠","🦍","🐔","👽","🐀","🦨","🧌","🐙","🦖","🤖","👵"];
 const PAL=["#ff4d6d","#2ec4b6","#ffd23f","#a66bff","#3d8bff","#ff8fab","#8ac926","#ff8a1f"];
-const INS=["guarra","guarrita","putito","putita","putoncilla","pezoncillos prietos","pollita enana","pollita de mierda","cerdita","cerdito"];
+const INS=["guarra","guarrita","putito","putita","putoncilla","pezoncillos prietos","pollita enana","pollita de mierda","cerdita","cerdito","zorrita","guarrilla","putón verbenero","pichacorta","pichafloja","chochete","mamoncete","pajillero","pedorrete","chupapollas","comemierdas","tontolaba","tontopolla","cara pene","marranita","marranete","guarrindongo","zorrón","golfilla","pendón","lameculos","bocachancla","cabezabuque","mamarracho","garrulo","pringadilla","pringadillo","chupóptero","culo gordo","huevón","calientabraguetas","meapilas","soplapollas","cerdaca","puterío andante","pollón de feria","tetitas de gominola","nabo triste","culito prieto","chorbo de saldo"];
 const insK=k=>INS[((k|0)*7+3)%INS.length];
 const insR=()=>INS[Math.floor(Math.random()*INS.length)];
 const T=[],ADJ=[];
@@ -261,7 +266,8 @@ const newCode=()=>{CODE=Math.random().toString(36).slice(2,7);try{sessionStorage
 if(!CODE)newCode();
 const JOINU=()=>location.origin+location.pathname+"?sala="+CODE+"&v="+VER;
 const cd=c=>c.x!=null?c.x:DECK[c.cat][c.i],isQ=c=>!!(c.x&&c.x[2]==="q"),isP=c=>!!(c.x&&c.x[2]==="p"),isA=c=>isQ(c)||c.cat===3;
-function kinfo(c){const K=CATS[c.cat];if(isQ(c))return{n:"¿Quién lo dijo?",help:K.help};if(isP(c))return{n:"💞 ¿Cuánto le conoces?",help:PHELP};if(c.alt)return ALT5;return K}
+function rulesHTML(c,big){const KI=kinfo(c),K=CATS[c.cat];return'<div class="rules'+(big?" big":"")+'" style="--c:'+K.c+'"><div class="rt">'+ICON[c.cat]+' Cómo se juega: '+esc(KI.n)+'</div><p>'+esc(KI.help)+'</p><p class="rq">'+(c.disc?"★ Casilla grande: si acertáis, ganáis el quesito de "+esc(K.n)+".":"Si acertáis, volvéis a tirar. El quesito solo se gana en las casillas grandes ★.")+'</p></div>'}
+function kinfo(c){const K=CATS[c.cat];if(isQ(c))return c.x[3]==="f"?{n:"¿Lo dijo de verdad?",help:FHELP}:{n:"¿Quién lo dijo?",help:K.help};if(isP(c))return{n:"💞 ¿Cuánto le conoces?",help:PHELP};return K}
 const QHELP="¿Lo dijo alguien del grupo o es inventado? Decid REAL o INVENTADO. Si es real, también quién lo dijo.";
 const LK=["mimica","dibujo","prohibido","preguntas","tararear","palabra"];
 function normLore(o){if(!o||typeof o!=="object")return null;const str=v=>typeof v==="string"&&v.trim()&&v.length<400;
@@ -326,14 +332,14 @@ function doMove(k){
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
  let x=null,alt=0;const mem=players(S.t);
  if(cat===3&&mem.length>=2&&Math.random()<.3){const P=PAREJA.concat(LORE?LORE.P:[]),nm=(pl[perf]||mem[0]).name;x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm),"Que "+nm+" diga si es verdad","p"]}
- if(!x)x=drawLore(cat);if(!x&&cat===5)alt=1;
- S.card={cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}if(alt){S.card.alt=1;S.card.dur=60000}S.msg="";pub()}
+ if(!x)x=drawLore(cat);if(!x&&cat===5)x=drawFam();
+ S.card={cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}S.msg="";pub()}
 function startTimer(){if(!S.card||S.card.go)return;S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card,was="Era: "+cardText(c)+". ";
  if(ok){
   if(c.disc){tm.d.push(c.cat);S.lw=[S.t,c.cat];confetti(160,[CATS[c.cat].c,tm.c,"#fff"]);if(tm.d.length>=CATS.length){next("win");S.win=S.t;S.card=null;pub();confetti(400,PAL);return}S.msg=was+"¡"+tm.n+" gana la sección "+CATS[c.cat].n+"! Vuelve a tirar."}
-  else{S.msg=was+"¡Acertado! "+tm.n+" vuelve a tirar.";confetti(60,[tm.c,"#fff"])}
+  else{S.msg=was+"¡Acertado! "+tm.n+" vuelve a tirar. (Los quesitos solo se ganan en las casillas grandes con ★)";confetti(60,[tm.c,"#fff"])}
  }else{S.msg=was+"Fallado, "+insR()+". Turno de "+S.teams[(S.t+1)%S.teams.length].n+".";S.t=(S.t+1)%S.teams.length}
  S.card=null;next("roll");pub();
 }
@@ -382,7 +388,7 @@ function renderHost(){
  }else if(S.ph==="card"){
   const c=S.card,K=CATS[c.cat],who=c.perf==="host"?"Alguien":(pl[c.perf]?avOf(pl[c.perf])+" "+pl[c.perf].name:"Un jugador");
   let h='<div class="modal paper" style="--c:'+K.c+'">';
-  if(!c.fl){h+='<div class="hback"><span>?</span></div><h2 style="font-size:clamp(22px,2.6vw,38px)">'+esc(who)+' está cogiendo una carta…</h2><p style="margin:0;font-weight:900">¿Estáis listos, <span style="color:'+tm.c+';-webkit-text-stroke:1px var(--ink)">'+esc(tm.n)+'</span>?</p><button id="hfl">Dar la vuelta desde aquí</button>'}
+  if(!c.fl){h+='<div class="hback"><span>?</span></div><h2 style="font-size:clamp(22px,2.6vw,38px)">'+esc(who)+' está cogiendo una carta…</h2>'+rulesHTML(c,1)+'<p style="margin:0;font-weight:900">¿Estáis listos, <span style="color:'+tm.c+';-webkit-text-stroke:1px var(--ink)">'+esc(tm.n)+'</span>?</p><button id="hfl">Dar la vuelta desde aquí</button>'}
   else{
    const KI=kinfo(c);let face='<span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+esc(KI.n)+(c.lore?" · 🍻 del grupo":"")+(c.disc?" · ★ sección en juego":"")+'</span>';
    face+=isA(c)?'<div class="q">'+esc(cd(c)[0])+'</div>':'<div class="q">🤫 Solo '+esc(who)+' sabe lo que es</div>';
@@ -536,12 +542,12 @@ function renderPhone(force){
    else if(c.cat===2)face+='<div class="word">'+esc(d[0])+'</div>Prohibido decir:<ul>'+d.slice(1).map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>';
    else if(isA(c))face+='<div class="word" style="font-size:24px">'+esc(d[0])+'</div>'+(revealQ?'<p><b>Respuesta:</b> '+esc(d[1])+'</p>':'<button id="rev">Ver respuesta</button>');
    else face+='<div class="word">'+esc(d)+'</div>';
-   if(!c.fl)h+=sticker("Coge carta","y no la enseñes, "+insK(H.id))+'<div class="flip" id="fl"><div class="fin"><div class="back" style="--c:'+K.c+'"><span>?</span></div><div class="card front" style="--c:'+K.c+'">'+face+'</div></div></div><button class="huge" id="flipb" disabled>Cogiendo carta…</button>';
+   if(!c.fl)h+=sticker("Coge carta","y no la enseñes, "+insK(H.id))+rulesHTML(c)+'<div class="flip" id="fl"><div class="fin"><div class="back" style="--c:'+K.c+'"><span>?</span></div><div class="card front" style="--c:'+K.c+'">'+face+'</div></div></div><button class="huge" id="flipb" disabled>Cogiendo carta…</button>';
    else if(!c.go)h+='<div class="card" style="--c:'+K.c+'">'+face+'</div><button class="huge pri" id="gob">¿Listos? ¡Empezar tiempo!</button>';
    else{if(c.cat===1)h+='<div class="msg">Dibuja: <b>'+esc(d)+'</b></div><canvas id="pcv" width="800" height="600" class="cv"></canvas><button id="clr">Borrar</button>';
     else h+='<div class="card" style="--c:'+K.c+'">'+face+'</div>';
     h+='<div class="big" style="text-align:center;font-size:48px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke" id="ptmr">'+left+'</div><div class="row" style="flex-wrap:nowrap"><button class="huge ok" id="ok">Acertado</button><button class="huge ko" id="ko">Fallado</button></div>'}
-  }else h+=sticker(!c.go?(mine?"¡Preparaos!":"Cogiendo carta…"):mine?"¡Adivinad!":"¡Vigilad!",mine?"tu compi tiene la carta, "+insK(H.id):"que no hagan trampas, "+insK(H.id))+'<div class="paper pane" style="align-items:center;text-align:center"><span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+esc(kinfo(c).n)+'</span><div class="big" style="font-size:56px" id="ptmr">'+left+'</div><p class="small" style="margin:0">Mirad la tele.</p></div>';
+  }else h+=sticker(!c.go?(mine?"¡Preparaos!":"Cogiendo carta…"):mine?"¡Adivinad!":"¡Vigilad!",mine?"tu compi tiene la carta, "+insK(H.id):"que no hagan trampas, "+insK(H.id))+'<div class="paper pane" style="align-items:center;text-align:center"><span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+esc(kinfo(c).n)+'</span><div class="big" style="font-size:56px" id="ptmr">'+left+'</div><p class="small" style="margin:0">Mirad la tele.</p></div>'+(c.go?'':rulesHTML(c))+'';
  }
  $("pa").innerHTML=h+'</div>';
  $("roll")&&($("roll").onclick=()=>sendAct("roll"));
