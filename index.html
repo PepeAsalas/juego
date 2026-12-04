@@ -119,6 +119,8 @@ const DECK=[
  ["Sandstorm (Darude)","Himno de la Champions League","Paquito el Chocolatero","El tono de Nokia","La Internacional","Intro de Juego de Tronos","Intro de Los Simpson","Never Gonna Give You Up","Barbie Girl","Lambada","Ievan Polkka","Cotton Eye Joe","Mr. Saxobeat","Dragostea Din Tei","Bella Ciao","Mambo No. 5","The Final Countdown","Seven Nation Army","Tetris (Korobéiniki)","Ghostbusters","Himno de la Unión Soviética","Cara al sol","Sonido de inicio de Windows XP","Intro de Pokémon","Música de La Pantera Rosa","Marcha Imperial (Star Wars)","Asereje","Saturday Night (Whigfield)"]];
 
 DECK.push(["Pablo Escobar","Fidel Castro","Una orgía","La Última Cena","Mr. Bean","Gran Hermano","La Revolución francesa","Un exorcismo","Un tanatorio","Ryanair","Napoleón","Mercadona","El rey emérito cazando elefantes","Un trío","Leonardo DiCaprio","Elon Musk","Una despedida de soltero","Bin Laden","Corea del Norte","Las Vegas","La Mafia","Eva Braun","El Vaticano","Chernóbil","Stalin","Un club de swingers","Jack el Destripador","La Inquisición","Un casting porno","Drácula"]);
+const INS=["guarra","guarrita","putito","putita","putoncilla","pezoncillos prietos","pollita enana","pollita de mierda","cerdita","cerdito"];
+const ins=()=>INS[((typeof H!=="undefined"&&H?H.id:0)*7+3)%INS.length];
 const TC=["#ffffff","#3df2c5","#ff7ad9","#c7ff3d"];
 const ICON=["🤚","✏️","🚫","❓","🎵","💬","🎲"];
 const T=[],ADJ=[];
@@ -284,18 +286,18 @@ function renderPhone(){
  if(!net){P.innerHTML='<h1>El mejor puto juego de mesa…</h1><p>Conectando con la sala '+esc(SALA)+'…</p><p class="small">Si tarda mucho, prueba con datos móviles en vez de wifi o vuelve a escanear el QR.</p>';return}
  if(!H){P.innerHTML='<h1>El mejor puto juego de mesa…</h1><p>Esperando a la pantalla de la partida…</p>';return}
  if(!me.name||editName){
-  P.innerHTML='<h1>¿Cómo te llamas, cabrón?</h1><input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off" value="'+esc(me.name)+'"><button id="nx" class="huge">Siguiente</button>';
+  P.innerHTML='<h1>¿Cómo te llamas, '+ins()+'?</h1><input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off" value="'+esc(me.name)+'"><button id="nx" class="huge">Siguiente</button>';
   const go=()=>{const v=$("nm").value.trim();if(!v){$("nm").focus();return}me.name=v;editName=false;saveMe();hello();renderPhone()};
   $("nx").onclick=go;$("nm").onkeydown=e=>{if(e.key==="Enter")go()};return}
  if(me.team===null||me.team>=H.teams.length){
-  P.innerHTML='<h1>Hola, '+esc(me.name)+'. Elige equipo</h1><p class="small" style="margin:0">Toca un equipo para unirte. Puedes cambiarte luego.</p>'+teamList();
+  P.innerHTML='<h1>Venga, '+esc(me.name)+', '+ins()+'. Elige equipo</h1><p class="small" style="margin:0">Toca un equipo para unirte. Puedes cambiarte luego.</p>'+teamList();
   bindTeams();return}
  const tm=H.teams[H.t],mine=H.t===me.team,my=H.teams[me.team];
  let h='<div class="me" style="--c:'+my.c+'"><b>'+esc(me.name)+'</b><span class="chip">'+esc(my.n)+'</span></div>';
- if(H.ph==="lobby")h+='<h1>¡Estás dentro!</h1><p style="margin:0">Cuando estéis todos, el anfitrión pulsa «¡A jugar!» en la tele.</p>';
- else if(H.ph==="win")h+='<h1 style="color:'+H.teams[H.win].c+'">¡'+esc(H.teams[H.win].n)+' gana!</h1><p>'+(H.win===me.team?"Sois leyenda.":"Mala suerte, perdedores.")+'</p>';
+ if(H.ph==="lobby")h+='<h1>¡Estás dentro, '+ins()+'!</h1><p style="margin:0">Cuando estéis todos, el anfitrión pulsa «¡A jugar!» en la tele.</p>';
+ else if(H.ph==="win")h+='<h1 style="color:'+H.teams[H.win].c+'">¡'+esc(H.teams[H.win].n)+' gana!</h1><p>'+(H.win===me.team?"Sois leyenda.":"Habéis perdido, "+ins()+".")+'</p>';
  else if(["roll","spin","dir","move"].includes(H.ph)){
-  h+=(H.msg?'<p class="small" style="margin:0">'+esc(H.msg)+'</p>':'')+'<h1 style="color:'+tm.c+'">'+(mine?"¡Os toca!":"Turno de "+esc(tm.n))+'</h1>';
+  h+=(H.msg?'<p class="small" style="margin:0">'+esc(H.msg)+'</p>':'')+'<h1 style="color:'+tm.c+'">'+(mine?"¡Os toca, "+ins()+"!":"Turno de "+esc(tm.n))+'</h1>';
   if(H.ph==="roll"&&mine)h+='<button class="huge" id="roll" style="background:'+tm.c+'">🎲 TIRAR EL DADO</button><p class="small" style="margin:0">Quien tira hace la prueba.</p>';
   else if(H.ph==="dir"&&mine)h+='<div class="big" style="font-size:56px;text-align:center">'+H.die+'</div><p style="margin:0"><b>¿A qué casilla vais?</b> Las letras también salen en la tele.</p><div class="dirs">'+(H.opts||[]).map((p,k)=>{const c=sqCat(p.at(-1)),dk=isDisc(p.at(-1));return'<button data-o="'+k+'" style="background:'+catCol(c)+'"><span style="font-size:30px">'+ICON[c]+'</span><br>'+"ABCDEFGHIJ"[k]+' · '+catName(c)+(dk?"<br>★ gana sección":"")+'</button>'}).join("")+'</div>';
   else if(H.ph!=="roll")h+='<div class="big" style="font-size:56px;text-align:center">'+(H.die||"…")+'</div>';
