@@ -246,7 +246,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="27";
+const VER="28";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -255,7 +255,7 @@ const CATS=[
  {n:"Pareja",c:"#a66bff",t:30,help:"Te toca una pregunta sobre tu pareja (alguien de tu equipo). La contestas tú en voz alta y tu pareja dice si has acertado. Si aciertas, seguís tirando; si no, pasa el turno. 30 segundos."},
  {n:"¿Quién lo dijo?",c:"#ffd23f",t:30,help:"Sale en la tele una frase de los chats del grupo. El equipo dice si es REAL (alguien la escribió de verdad) o INVENTADA. Si es real, también hay que acertar quién la dijo. 30 segundos."}];
 const PHELP="Es una pregunta sobre quien tiene la carta. Responde su compañero/a de equipo en voz alta y quien tiene la carta dice si ha acertado. 30 segundos.";
-const PAREJA=["¿Qué pediría {X} en un kebab a las 5 de la mañana?","¿Qué emoji usa más {X}?","¿Cuál es la mayor manía de {X}?","¿Qué le da más asco a {X}?","¿A quién del grupo llamaría {X} para esconder un cadáver?","¿Cuál es la canción que más ha quemado {X} este año?","¿Qué bebida pide {X} siempre?","¿Cuál es el mayor miedo de {X}?","¿Qué serie ha visto {X} más veces?","¿Qué número de pie calza {X}?","¿Cuál es el plato estrella de {X} en la cocina?","¿Qué es lo primero que hace {X} al despertarse?","¿Cuál es el peor corte de pelo que ha llevado {X}?","¿Qué app usa más {X}?","¿Rubios/as o morenos/as? ¿Qué prefiere {X}?","¿Cuántos días aguantaría {X} sin móvil?","¿Qué haría {X} si fuera invisible un día?","¿Cuál es el sitio de Rotterdam favorito de {X}?","¿Qué le pone de mala hostia a {X} en dos segundos?","¿Cuál es el peor regalo que ha recibido {X}?","¿A qué hora se acostó {X} anoche?","¿Qué asignatura o tarea odia más {X}?","¿Cuál es el placer culpable de {X}?","¿En qué gasta {X} el dinero de forma más absurda?","¿Qué frase repite {X} todo el rato?","¿Qué parte de su cuerpo odia más {X}?","¿A quién del grupo le daría {X} un puñetazo?","¿Cuál ha sido la peor borrachera de {X}?","¿Qué es lo más ilegal que ha hecho {X}?","¿Qué se tatuaría {X} borracho/a?","¿Qué haría {X} si mañana se acabara el mundo?","¿Cuál es la mayor mentira que te ha dicho {X}?","¿Qué buscaría {X} en Google a las 3 de la mañana?","¿Cómo moriría {X} en una peli de terror?","¿A qué famoso odia {X} sin motivo?","¿En qué es {X} el peor del mundo?","¿Qué comida no soporta {X}?","¿Cuál es el ex más vergonzoso de {X}?","¿Qué haría {X} si se despertara del sexo contrario?","¿Cuánto tardaría {X} en morir en un apocalipsis zombi?","¿Qué es lo que más le avergüenza a {X} de su familia?","¿Qué le diría {X} a su yo de 15 años?","¿Cuál es el peor trabajo que ha tenido {X}?","¿Qué se llevaría {X} a una isla desierta?","¿A quién llamaría {X} desde la cárcel?"];
+const PAREJA=["¿Cuál es la talla de pie de tu pareja?", "¿Cuál es la película favorita de tu pareja?", "¿Cuál es la comida favorita de tu pareja?", "¿Cuál es el color favorito de tu pareja?", "¿Cuál es la serie favorita de tu pareja?", "¿Cuál es el grupo o cantante favorito de tu pareja?", "¿Cuál es la canción favorita de tu pareja?", "¿Cuál es la bebida favorita de tu pareja?", "¿Qué cubata se pide siempre tu pareja?", "¿Cuál es la cerveza favorita de tu pareja?", "¿De qué equipo de fútbol es tu pareja?", "¿En qué mes es el cumpleaños de tu pareja?", "¿Qué día exacto es el cumpleaños de tu pareja?", "¿Cuántos hermanos tiene tu pareja?", "¿Cómo se llama la madre de tu pareja?", "¿Cómo se llama el padre de tu pareja?", "¿De qué ciudad es tu pareja?", "¿Qué estudia o en qué trabaja tu pareja?", "¿Cuánto mide tu pareja?", "¿Cuál es el signo del zodiaco de tu pareja?", "¿Cuál es el animal favorito de tu pareja?", "¿Cuál es el deporte favorito de tu pareja?", "¿Cuál es el plato que mejor cocina tu pareja?", "¿Cuál es el postre favorito de tu pareja?", "¿Cuál es la fruta favorita de tu pareja?", "¿Qué comida odia tu pareja?", "¿Cuál es el mejor país en el que ha estado tu pareja?", "¿A qué país le encantaría viajar a tu pareja?", "¿Qué marca de móvil tiene tu pareja?", "¿Qué app usa más tu pareja?", "¿Cuál es el libro favorito de tu pareja?", "¿Cuál es el videojuego favorito de tu pareja?", "¿Cuál es el actor o la actriz favorita de tu pareja?", "¿Cuál es la estación del año favorita de tu pareja?", "¿Cuál era la asignatura favorita de tu pareja en el colegio?", "¿Tu pareja es más de playa o de montaña?", "¿Tu pareja es más de perros o de gatos?", "¿Tu pareja es más de dulce o de salado?", "¿Tu pareja es más de café o de té?", "¿Tu pareja se ducha por la mañana o por la noche?", "¿Con cuántos años se sacó el carnet de conducir tu pareja?", "¿Cuál es la marca de ropa favorita de tu pareja?", "¿Qué emoji usa más tu pareja?", "¿Qué se pide tu pareja en el kebab?", "¿Qué se pide tu pareja en el McDonald's?", "¿Cuál es la pizza favorita de tu pareja?", "¿Cuál es el sabor de helado favorito de tu pareja?", "¿Cuál es el refresco favorito de tu pareja?", "¿Cuál es el superhéroe favorito de tu pareja?", "¿Cuál es la peli de Disney favorita de tu pareja?", "¿A qué hora se levanta tu pareja un día normal?", "¿Cuál es el mayor miedo de tu pareja?", "¿Qué instrumento toca o le gustaría tocar a tu pareja?", "¿Cuántas horas duerme tu pareja normalmente?", "¿Qué red social usa más tu pareja?", "¿Cómo se llamaba la primera mascota de tu pareja?", "¿Tu pareja es zurda o diestra?", "¿De qué color tiene los ojos tu pareja? ¡Sin mirar!", "¿Cuál es el número de la suerte de tu pareja?", "¿Cuál es la marca de zapatillas favorita de tu pareja?"];
 const ACC=[["","Nada"],["bigote","Bigote"],["diadema","Diadema"],["unicejo","Unicejo"],["gafas","Gafas de vacilón"],["gorra","Gorra"],["melena","Melena"],["corona","Corona"]],HOLD=[["","Nada",""],["oppo","Móvil","📱"],["nintendo","Consola","🎮"],["jarra","Jarra","🍺"],["balon","Balón","⚽"],["moto","Moto","🏍️"],["cubata","Cubata","🍹"],["kebab","Kebab","🌯"]];
 const ACCSVG={bigote:'<path d="M50 66C42 58 30 58 24 66C20 72 14 70 12 64C14 76 30 80 50 70C70 80 86 76 88 64C86 70 80 72 76 66C70 58 58 58 50 66Z" fill="#3a2414" stroke="#120a05" stroke-width="3"/>',diadema:'<path d="M8 42Q50-10 92 42" fill="none" stroke="#2b1d16" stroke-width="15" stroke-linecap="round"/><path d="M8 42Q50-10 92 42" fill="none" stroke="#ff4fa3" stroke-width="9" stroke-linecap="round"/><path d="M72 16L54 2 56 30ZM72 16L90 2 88 30Z" fill="#ff4fa3" stroke="#2b1d16" stroke-width="3"/><circle cx="72" cy="16" r="6" fill="#ff9ccf" stroke="#2b1d16" stroke-width="3"/>',unicejo:'<path d="M20 38Q36 24 50 33Q64 24 80 38L80 45Q64 33 50 41Q36 33 20 45Z" fill="#120a05"/>',gafas:'<g stroke="#111" stroke-width="4" fill="#111"><rect x="12" y="34" width="32" height="20" rx="9"/><rect x="56" y="34" width="32" height="20" rx="9"/><path d="M44 42H56"/></g><path d="M18 39h9M62 39h9" stroke="#fff9" stroke-width="4" stroke-linecap="round"/>',gorra:'<path d="M10 36Q12-4 50-4Q88-4 90 36Z" fill="#3d8bff" stroke="#2b1d16" stroke-width="4"/><path d="M48 34Q82 26 108 38Q82 46 48 38Z" fill="#2a64c4" stroke="#2b1d16" stroke-width="4"/>',melena:'<path d="M8 52Q0-8 50-4Q100-8 92 52L98 100Q82 92 80 62Q80 16 50 16Q20 16 20 62Q18 92 2 100Z" fill="#6b3f1f" stroke="#2b1d16" stroke-width="4"/>',corona:'<path d="M20 16L28-14 42 4 50-18 58 4 72-14 80 16Z" fill="#ffd23f" stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"/>'};
 const accName=(id,fn)=>(fn&&fn[id])||(ACC.find(a=>a[0]===id)||HOLD.find(a=>a[0]===id)||["",""])[1];
@@ -284,11 +284,16 @@ const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a)};
 const add=(x,y)=>{T.push({x,y,cat:0,disc:false});ADJ.push([]);return T.length-1};
 function ring(n,rx,ry){const pts=[],M=3000,L=[0];for(let k=0;k<=M;k++){const a=-Math.PI/2+2*Math.PI*k/M;pts.push([50+rx*Math.cos(a),50+ry*Math.sin(a)]);if(k)L.push(L[k-1]+Math.hypot((pts[k][0]-pts[k-1][0])*1.6,pts[k][1]-pts[k-1][1]))}
  const ids=[];let k=0;for(let i=0;i<n;i++){while(L[k]<L[M]*i/n)k++;ids.push(add(...pts[k]))}ids.forEach((id,i)=>link(id,ids[(i+1)%n]));return ids}
-const OUT=ring(30,46,43),INN=ring(12,25,25);
-for(let k=0;k<6;k++){const o=OUT[5*k],n=INN[2*k],m=add((T[o].x+T[n].x)/2,(T[o].y+T[n].y)/2);link(o,m);link(m,n)}
-const N=T.length,START=INN[0];
-INN.forEach((id,i)=>{if(i%2){T[id].cat=(i-1)/2;T[id].disc=true}});
-[OUT[2],OUT[12],OUT[22],OUT[17]].forEach(id=>T[id].cat=6);
+// Tablero tipo Party: anillo exterior de 36 casillas y 6 "pétalos" que entran hacia el centro.
+// Cada pétalo sale del anillo, pasa por la casilla grande (quesito) y vuelve al anillo: las casillas grandes no se tocan entre sí.
+const PT=(deg,f)=>{const a=deg*Math.PI/180;return[50+46*f*Math.cos(a),50+43*f*Math.sin(a)]};
+const OUT=[];for(let j=0;j<36;j++)OUT.push(add(...PT(-90+10*j,1)));OUT.forEach((id,j)=>link(id,OUT[(j+1)%36]));
+const DISC=[];
+for(let k=0;k<6;k++){const c=-90+60*k,o1=OUT[(6*k+34)%36],o2=OUT[(6*k+2)%36];
+ const p1=add(...PT(c-17,.82)),p2=add(...PT(c-13,.7)),d=add(...PT(c,.5)),p3=add(...PT(c+13,.7)),p4=add(...PT(c+17,.82));
+ link(o1,p1);link(p1,p2);link(p2,d);link(d,p3);link(p3,p4);link(p4,o2);T[d].disc=true;T[d].cat=[0,3,1,4,2,5][k];DISC.push(d)}
+const N=T.length,START=OUT[3];
+[OUT[9],OUT[15],OUT[27],OUT[33]].forEach(id=>T[id].cat=6);
 {const ord=[0,3,1,4,2,5];let c=0;for(let i=0;i<N;i++){const t=T[i];if(t.disc||t.cat===6)continue;t.cat=ord[c++%6]}}
 const isDisc=i=>T[i].disc,sqCat=i=>T[i].cat;
 const catName=c=>c===6?"Tira otra vez":CATS[c].n;
@@ -429,9 +434,9 @@ function fxLoop(){const x=fx.getContext("2d");x.clearRect(0,0,fx.width,fx.height
 
 /* ============ TELE ============ */
 let joinSeq=0,shufAnim=false,lastShuf=0,lobbyKey="",S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null,stageKey="";
-function fresh(k=2){return{v:4,ph:"lobby",id:1,t:0,die:1,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:PAL[i],pos:START,d:[]})),card:null,msg:"",win:-1,fx:0}}
+function fresh(k=2){return{v:5,ph:"lobby",id:1,t:0,die:1,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:PAL[i],pos:START,d:[]})),card:null,msg:"",win:-1,fx:0}}
 function save(){try{localStorage.setItem("mpjm4",JSON.stringify(S))}catch(e){}}
-function load(){try{const v=JSON.parse(localStorage.getItem("mpjm4"));if(v&&v.teams&&v.v===4){if(["spin","move","tour"].includes(v.ph)){v.ph="roll";v.id++;delete v.tour}return v}}catch(e){}return fresh()}
+function load(){try{const v=JSON.parse(localStorage.getItem("mpjm4"));if(v&&v.teams&&v.v===5){if(["spin","move","tour"].includes(v.ph)){v.ph="roll";v.id++;delete v.tour}return v}}catch(e){}return fresh()}
 function pub(){S.now=Date.now();S.ver=VER;if(!PHONE)try{sndDiff(Object.assign({},S,{pl:Object.values(pl).map(p=>[0,0,0,0,p.on?1:0])}))}catch(e){}S.ver=VER;S.fn=LORE?LORE.fn:null;S.pl=Object.entries(pl).sort((a,b)=>a[1].j-b[1].j).map(([k,p])=>[p.name,p.team,p.av,k,p.on?1:0]);const fo=S.pl.find(q=>q[4]);S.anf=fo?fo[3]:null;save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 const PW={squirt:["💦","Squirt en los ojos","No ven el número del dado: eligen camino a ciegas."],
@@ -469,7 +474,7 @@ function doMove(k){
 }
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
  let x=null,alt=0;const mem=players(S.t);
- if(cat===4){const P=PAREJA.concat(LORE?LORE.P:[]),others=mem.filter(p=>p!==pl[perf]),pool=others.length?others:Object.values(pl).filter(p=>p.on&&p!==pl[perf]),y=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,nm=y?y.name:"tu pareja";const gg=y?gOf(y.av):"";x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm).replace(/(\p{L}+)o\/a\b/gu,(m,w)=>gg==="f"?w+"a":gg==="m"?w+"o":m),"Contesta "+((pl[perf]||{}).name||"quien tiene la carta")+" y "+nm+" dice si acierta","p"]}
+ if(cat===4){x=[PAREJA[Math.floor(Math.random()*PAREJA.length)],"Contesta tú en voz alta. Tu pareja dice si has acertado.","p"]}if(0){const P=[],others=mem.filter(p=>p!==pl[perf]),pool=others.length?others:Object.values(pl).filter(p=>p.on&&p!==pl[perf]),y=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,nm=y?y.name:"tu pareja";const gg=y?gOf(y.av):"";x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm).replace(/(\p{L}+)o\/a\b/gu,(m,w)=>gg==="f"?w+"a":gg==="m"?w+"o":m),"Contesta "+((pl[perf]||{}).name||"quien tiene la carta")+" y "+nm+" dice si acierta","p"]}
  if(!x)x=drawLore(cat);if(!x&&cat===5){S.msg="🔒 Las cartas del grupo están bloqueadas: poned la contraseña en ⚙️. "+S.teams[S.t].n+" tira otra vez.";next("roll");pub();return}
  S.card={t0:Date.now(),cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}const cu=S.teams[S.t].cu;if(cu&&cu.resaca){delete cu.resaca;S.card.dur=Math.round(S.card.dur/2);S.card.rs=1}S.msg="";pub();if(Math.random()<.75)setTimeout(()=>{if(S.ph==="card"&&!S.card.go)paco(fillP(pick(PL.cat[cat]),{T:S.teams[S.t].n}),"point",gOf((pl[perf]||{}).av))},1800)}
 function startTimer(){if(!S.card||S.card.go)return;pacoOff();S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
@@ -514,7 +519,8 @@ function placeTokens(){
  S.teams.forEach((tm,k)=>{let t=$("tok"+k);if(!t){t=document.createElement("div");t.className="tok";t.id="tok"+k;t.innerHTML='<div class="pawn"><div class="hd"></div><div class="ax"></div><div class="bd"></div><span class="hold"></span></div>';b.appendChild(t)}
   const ak=(tm.fa||"")+"|"+(tm.fh||"");if(t.dataset.ak!==ak){t.dataset.ak=ak;t.querySelector(".ax").innerHTML=accSvg(tm.fa);t.querySelector(".hold").textContent=holdE(tm.fh)}
   const mem=players(k);t.style.setProperty("--c",tm.c);{const hv=mem.length?avH(mem[0].av):String(k+1);if(t.dataset.hv!==hv){t.dataset.hv=hv;t.querySelector(".hd").innerHTML=hv}}
-  const{x,y}=T[tm.pos],ox=[-1.1,1.1,-1.1,1.1][k],oy=[-.6,-.6,1.6,1.6][k];
+  const{x,y}=T[tm.pos],grp=S.teams.map((q,i)=>i).filter(i=>S.teams[i].pos===tm.pos),j=grp.indexOf(k),n=grp.length,
+   ox=n===1?0:n===2?[-2.3,2.3][j]:n===3?[-3.2,0,3.2][j]:[-2.4,2.4,-2.4,2.4][j],oy=n<4?(n===3&&j===1?-1.2:0):[-1.4,-1.4,2.2,2.2][j];
   if(t.dataset.p&&t.dataset.p!=String(tm.pos)){t.classList.remove("hop");void t.offsetWidth;t.classList.add("hop")}t.dataset.p=tm.pos;
   t.style.left=(x+ox)+"%";t.style.top=(y+oy)+"%";t.style.zIndex=5+Math.round(y)});
  for(let k=S.teams.length;k<4;k++)$("tok"+k)?.remove();
@@ -637,7 +643,7 @@ const PL={
 const fillP=(t,o)=>t.replace(/\{(\w)\}/g,(m,k)=>o[k]!=null?esc(String(o[k])):m);
 function shutUp(){tourN++;vozStop();try{speechSynthesis.cancel()}catch(e){}if(P3)P3.talk(false);$("pbub").classList.add("hidden")}
 const firstOf=f=>{for(let i=0;i<N;i++)if(f(T[i],i))return i;return START};
-function tourSteps(){const cat=c=>firstOf((q,i)=>q.cat===c&&!q.disc&&OUT.includes(i)),dsc=firstOf(q=>q.disc),V=(i,z)=>({x:T[i].x,y:T[i].y,z:z||2});
+function tourSteps(){const cat=c=>firstOf((q,i)=>q.cat===c&&!q.disc&&OUT.includes(i)),dsc=DISC[0],V=(i,z)=>({x:T[i].x,y:T[i].y,z:z||2});
  return[
  {t:"<b>¡Buenas noches, pedazo de cabrones!</b>Soy Paco Pelotas, vuestro presentador, y esto es el mejor puto juego de mesa que habéis visto en vuestra puta vida. Atentos, {I}, que solo lo explico una vez.",p:"wave",v:{z:1,r:-20}},
  {t:"<b>El objetivo</b>Cada equipo tiene su ficha. Gana el primer equipo que consiga los seis quesitos, uno de cada color. Arriba tenéis vuestro marcador, {I}.",v:{z:1}},
@@ -648,7 +654,7 @@ function tourSteps(){const cat=c=>firstOf((q,i)=>q.cat===c&&!q.disc&&OUT.include
  {t:"<b>❓ Verde: preguntas</b>La pregunta sale en la tele y tenéis treinta segundos para dar una sola respuesta. La buena solo la ve quien tiene la carta.",p:"point",v:V(cat(3)),h:3},
  {t:"<b>💞 Morado: pareja</b>Te toca una pregunta sobre tu compañero de equipo. Contestas tú, y tu pareja dice si has acertado, {I}.",p:"point",v:V(cat(4)),h:4},
  {t:"<b>💬 Amarillo: ¿quién lo dijo?</b>Sale una frase de vuestros chats. ¿La escribió alguien de verdad, o es inventada? Y si es real, ¿quién coño la dijo?",p:"point",v:V(cat(5)),h:5},
- {t:"<b>🎲 Casilla del dado</b>Si caéis aquí, volvéis a tirar. Así de fácil, {I}.",p:"point",v:V(OUT[2]),h:6},
+ {t:"<b>🎲 Casilla del dado</b>Si caéis aquí, volvéis a tirar. Así de fácil, {I}.",p:"point",v:V(firstOf(q=>q.cat===6)),h:6},
  {t:"<b>★ Las casillas gordas</b>Estas son las importantes. Si acertáis la prueba en una casilla grande con estrella, ganáis el quesito de ese color. En las normales, si acertáis, solo seguís tirando. Si falláis, le toca al siguiente equipo.",p:"point",v:V(dsc,1.8),h:"d"},
  {t:"<b>⚡ Los superpoderes</b>Y ahora lo mejor. Cuando un equipo gana un quesito, los demás eligen un superpoder en el móvil, para joderles cuando quieran. Squirt en los ojos, dado en el ano, corrida en la cara, y muchos más. Cada uno se usa una sola vez, {I}.",p:"cheer",v:{z:1},pw:1},
  {t:"<b>¿Listos?</b>Pues a jugar, {I}. ¡Que empiece el espectáculo!",p:"cheer",v:{z:1,r:8}}]}
