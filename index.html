@@ -20,8 +20,8 @@ body{margin:0;color:var(--ink);font:17px/1.4 Nunito,system-ui,sans-serif;overflo
   repeating-linear-gradient(0deg,#fff3 0 40px,transparent 40px 80px),
   repeating-linear-gradient(90deg,#fff3 0 40px,transparent 40px 80px),var(--red);}
 h1,h2,h3,.big{font-family:"Titan One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
-button{font:inherit;font-weight:900;border:3px solid var(--ink);border-radius:16px;padding:10px 18px;min-height:48px;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button,.btnlike{box-sizing:border-box;font:inherit;font-weight:900;border:3px solid var(--ink);border-radius:16px;padding:10px 18px;min-height:48px;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active,.btnlike:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
 button:disabled{opacity:.5;cursor:default;transform:none}
 .pri{background:#ffd23f}.ok{background:#2fd47a}.ko{background:#ff4d6d;color:#fff}
@@ -186,7 +186,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
    <div id="score" class="score"></div>
    <div class="tools">
     <details class="pop" id="qrd"><summary>📱 Unirse</summary><div class="popc"><div class="qr" id="qr"></div><p class="small" style="margin:8px 0 0">Escanea para unirte o volver a entrar<br>Sala <b id="code"></b></p></div></details>
-    <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="hstart" style="width:100%;margin-bottom:8px">Empezar desde la tele</button><button id="reset" style="width:100%">Reiniciar partida</button></div></details>
+    <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="hstart" style="width:100%;margin-bottom:8px">Empezar desde la tele</button><button id="reset" style="width:100%">Reiniciar partida</button><div style="border-top:2px dashed #2b1d1633;margin-top:10px;padding-top:10px"><b>🍻 Cartas del grupo</b><p id="lorest" class="small" style="margin:4px 0 8px"></p><label class="btnlike" style="display:block;text-align:center;cursor:pointer;width:100%">📥 Cargar archivo<input type="file" id="lorefile" accept=".json,application/json" hidden></label><button id="lorerm" style="width:100%;margin-top:8px">Quitar cartas del grupo</button><p class="small" style="margin:6px 0 0;opacity:.7">Se guardan solo en este navegador. No se suben a ningún sitio.</p></div></div></details>
    </div></div>
   <div id="lobby" class="lobby hidden"></div>
   <div class="table"><div class="board" id="board"></div><div class="overlay" id="stage"></div><div id="ctl" class="ctl paper"></div><div id="toast" class="toast"></div></div>
@@ -198,7 +198,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="11";
+const VER="12";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Con gestos. Ni una palabra, ni un sonido."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Se dibuja en el móvil y sale en la tele. Ni letras ni números."},
@@ -246,7 +246,17 @@ let CODE;try{CODE=sessionStorage.getItem("mpjm-code")}catch(e){}
 const newCode=()=>{CODE=Math.random().toString(36).slice(2,7);try{sessionStorage.setItem("mpjm-code",CODE)}catch(e){}};
 if(!CODE)newCode();
 const JOINU=()=>location.origin+location.pathname+"?sala="+CODE+"&v="+VER;
-function cardText(c){const d=DECK[c.cat][c.i];if(c.cat===2)return d[0]+" (prohibido: "+d.slice(1).join(", ")+")";if(c.cat===3)return d[1];return d}
+const cd=c=>c.x!=null?c.x:DECK[c.cat][c.i],isQ=c=>c.cat===3&&c.x&&c.x[2]==="q";
+const QHELP="¿Lo dijo alguien del grupo o es inventado? Decid REAL o INVENTADO. Si es real, también quién lo dijo.";
+const LK=["mimica","dibujo","prohibido","preguntas","tararear","palabra"];
+function normLore(o){if(!o||typeof o!=="object")return null;const str=v=>typeof v==="string"&&v.trim()&&v.length<400;
+ const L=LK.map((k,i)=>(Array.isArray(o[k])?o[k]:[]).filter(v=>i===2?Array.isArray(v)&&v.length>1&&v.every(str):i===3?Array.isArray(v)&&v.length===2&&v.every(str):str(v)));
+ for(const q of Array.isArray(o.quien)?o.quien:[])if(Array.isArray(q)&&str(q[0]))L[3].push(["«"+q[0]+"»",q[1]===true?"✅ REAL"+(str(q[2])?" — lo dijo "+q[2]:""):"❌ INVENTADO","q"]);
+ const n=L.reduce((a,l)=>a+l.length,0);return n?{L,n,name:str(o.nombre)?o.nombre:"Cartas del grupo"}:null}
+let LORE=null;try{LORE=normLore(JSON.parse(localStorage.getItem("mpjm-lore")))}catch(e){}
+const usedL=[0,1,2,3,4,5].map(()=>new Set());
+function drawLore(cat){if(!LORE)return null;const d=LORE.L[cat];if(!d.length||Math.random()>.45)return null;if(usedL[cat].size>=d.length)usedL[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(usedL[cat].has(i));usedL[cat].add(i);return d[i]}
+function cardText(c){const d=cd(c);if(c.cat===2)return d[0]+" (prohibido: "+d.slice(1).join(", ")+")";if(c.cat===3)return d[1];return d}
 function pie(d,sz,nw){const r=46,c=50;let h='<svg class="pie" width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#2b1d16" stroke-width="4"/>';
  for(let k=0;k<6;k++){const a0=(k*60-90)*Math.PI/180,a1=((k+1)*60-90)*Math.PI/180,on=d.includes(k);
   h+='<path class="w'+(on&&nw===k?" new":"")+'" d="M50 50L'+(c+r*Math.cos(a0)).toFixed(2)+' '+(c+r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 0 1 '+(c+r*Math.cos(a1)).toFixed(2)+' '+(c+r*Math.sin(a1)).toFixed(2)+'Z" fill="'+(on?CATS[k].c:"#f3e3c6")+'" stroke="#2b1d16" stroke-width="'+(on?3:1.5)+'"'+(on?'':' stroke-dasharray="3 3"')+'/>'}
@@ -297,7 +307,7 @@ function doMove(k){
   if(j>=path.length){clearInterval(animT);setTimeout(()=>{if(sqCat(tgt)===6){S.msg="🎲 Casilla de dado: "+tm.n+" tira otra vez.";next("roll");pub()}else startCard(sqCat(tgt),S.perf)},350)}},360);
 }
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
- S.card={cat,i:drawCard(cat),perf,dur:ms,end:0,fl:false,go:false,disc};S.msg="";pub()}
+ const x=drawLore(cat);S.card={cat,i:x?0:drawCard(cat),perf,dur:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;S.card.lore=1}S.msg="";pub()}
 function startTimer(){if(!S.card||S.card.go)return;S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card,was="Era: "+cardText(c)+". ";
@@ -353,9 +363,9 @@ function renderHost(){
   let h='<div class="modal paper" style="--c:'+K.c+'">';
   if(!c.fl){h+='<div class="hback"><span>?</span></div><h2 style="font-size:clamp(22px,2.6vw,38px)">'+esc(who)+' está cogiendo una carta…</h2><p style="margin:0;font-weight:900">¿Estáis listos, <span style="color:'+tm.c+';-webkit-text-stroke:1px var(--ink)">'+esc(tm.n)+'</span>?</p><button id="hfl">Dar la vuelta desde aquí</button>'}
   else{
-   let face='<span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+K.n+(c.disc?" · ★ sección en juego":"")+'</span>';
-   face+=c.cat===3?'<div class="q">'+esc(DECK[3][c.i][0])+'</div>':'<div class="q">🤫 Solo '+esc(who)+' sabe lo que es</div>';
-   face+='<div class="small">'+esc(K.help)+'</div>';
+   let face='<span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+(isQ(c)?"¿Real o inventado?":K.n)+(c.lore?" · 🍻 del grupo":"")+(c.disc?" · ★ sección en juego":"")+'</span>';
+   face+=c.cat===3?'<div class="q">'+esc(cd(c)[0])+'</div>':'<div class="q">🤫 Solo '+esc(who)+' sabe lo que es</div>';
+   face+='<div class="small">'+esc(isQ(c)?QHELP:K.help)+'</div>';
    h+='<div class="hcard">'+face+'</div>';
    if(c.go)h+=(c.cat===1?'<canvas id="hcv" width="800" height="600" class="cv"></canvas>':'')+'<div class="row"><span class="timer" id="tmr"></span><button class="ok" id="hok">Acertado</button><button class="ko" id="hko">Fallado</button><button id="hrev">Ver carta</button></div><p id="hcard" class="small" style="margin:0"></p>';
    else h+='<p style="margin:0;font-weight:900">'+esc(who)+' tiene la carta. Cuando estéis listos…</p><div class="row"><button id="hgo" class="pri">Empezar tiempo</button><button id="hrev">Ver carta aquí</button></div><p id="hcard" class="small" style="margin:0"></p>';
@@ -496,8 +506,8 @@ function renderPhone(force){
    if(H.ph==="dir"&&mine)h+='<div class="paper pane"><h1 style="font-size:22px">¿A qué casilla vais?</h1><p class="small" style="margin:0">Las letras también salen en la tele.</p><div class="dirs">'+(H.opts||[]).map((p,k)=>{const ct=sqCat(p.at(-1)),dk=isDisc(p.at(-1));return'<button data-o="'+k+'" style="background:'+catCol(ct)+'"><span class="ic">'+ICON[ct]+'</span><br>'+L[k]+' · '+catName(ct)+(dk?"<br>★ gana sección":"")+'</button>'}).join("")+'</div></div>'}
  }else if(H.ph==="card"){
   const K=CATS[c.cat],left=c.go?Math.max(0,Math.ceil((c.end-H.now-(Date.now()-hostAt))/1000)):"";
-  if(c.perf===myPeer){const d=DECK[c.cat][c.i];
-   let face='<span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+K.n+'</span>'+(c.disc?' <b>★ sección en juego</b>':'')+'<p style="margin:6px 0" class="small">'+esc(K.help)+'</p>';
+  if(c.perf===myPeer){const d=cd(c);
+   let face='<span class="cat" style="background:'+K.c+'">'+ICON[c.cat]+' '+(isQ(c)?"¿Real o inventado?":K.n)+(c.lore?" · 🍻":"")+'</span>'+(c.disc?' <b>★ sección en juego</b>':'')+'<p style="margin:6px 0" class="small">'+esc(isQ(c)?"Lee la frase en voz alta. Tu equipo dice si es REAL o INVENTADA (y si es real, quién la dijo).":K.help)+'</p>';
    if(c.cat===2)face+='<div class="word">'+esc(d[0])+'</div>Prohibido decir:<ul>'+d.slice(1).map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>';
    else if(c.cat===3)face+='<div class="word" style="font-size:24px">'+esc(d[0])+'</div>'+(revealQ?'<p><b>Respuesta:</b> '+esc(d[1])+'</p>':'<button id="rev">Ver respuesta</button>');
    else face+='<div class="word">'+esc(d)+'</div>';
@@ -559,6 +569,9 @@ else{
  $("host").classList.remove("hidden");S=load();buildBoard();showCode();
  $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background="";reset();return}
   b.dataset.c=1;b.textContent="¿Seguro? Pulsa otra vez";b.style.background="#ff4d6d";setTimeout(()=>{delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background=""},4000)};
+ const loreUI=()=>{$("lorest").textContent=LORE?"✅ "+LORE.name+": "+LORE.n+" cartas cargadas":"No hay cartas cargadas.";$("lorerm").style.display=LORE?"":"none"};loreUI();
+ $("lorefile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t)}catch(_){alert("Ese archivo no es un JSON válido.");return}const L=normLore(o);if(!L){alert("No he encontrado cartas en ese archivo.");return}LORE=L;usedL.forEach(s=>s.clear());try{localStorage.setItem("mpjm-lore",t)}catch(_){}loreUI()});e.target.value=""};
+ $("lorerm").onclick=()=>{LORE=null;try{localStorage.removeItem("mpjm-lore")}catch(_){}loreUI()};
  $("hstart").onclick=()=>{if(S.ph==="lobby")startGame(true)};
  renderHost();setInterval(tickHost,250);hostNet();
 }
