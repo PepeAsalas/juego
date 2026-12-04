@@ -237,7 +237,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="21";
+const VER="22";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -263,9 +263,13 @@ DECK.push(["Pablo Escobar","Fidel Castro","Una orgía","La Última Cena","Mr. Be
 const ICON=["🤚","✏️","🚫","❓","💞","💬","🎲"];
 const AV=["🐷","🐸","🦄","💩","🤡","🐒","🍆","🍑","👹","🤠","🦍","🐔","👽","🐀","🦨","🧌","🐙","🦖","🤖","👵"];
 const PAL=["#ff4d6d","#2ec4b6","#ffd23f","#a66bff","#3d8bff","#ff8fab","#8ac926","#ff8a1f"];
-const INS=["guarra","guarrita","putito","putita","putoncilla","pezoncillos prietos","pollita enana","pollita de mierda","cerdita","cerdito","zorrita","guarrilla","putón verbenero","pichacorta","pichafloja","chochete","mamoncete","pajillero","pedorrete","chupapollas","comemierdas","tontolaba","tontopolla","cara pene","marranita","marranete","guarrindongo","zorrón","golfilla","pendón","lameculos","bocachancla","cabezabuque","mamarracho","garrulo","pringadilla","pringadillo","chupóptero","culo gordo","huevón","calientabraguetas","meapilas","soplapollas","cerdaca","puterío andante","pollón de feria","tetitas de gominola","nabo triste","culito prieto","chorbo de saldo"];
-const insK=k=>INS[((k|0)*7+3)%INS.length];
-const insR=()=>INS[Math.floor(Math.random()*INS.length)];
+const INSF=["guarra","guarrita","putita","putoncilla","pezoncillos prietos","cerdita","zorrita","guarrilla","putón verbenero","chochete","marranita","zorrón","golfilla","pendón","pringadilla","calientabraguetas","cerdaca","tetitas de gominola","lagartona","chochito loco","fresca","petarda"];
+const INSM=["putito","pollita enana","pollita de mierda","cerdito","pichacorta","pichafloja","mamoncete","pajillero","pedorrete","tontopolla","cara pene","marranete","guarrindongo","mamarracho","garrulo","pringadillo","huevón","soplapollas","pollón de feria","nabo triste","chorbo de saldo","meapilas","capullo","gilipollas"];
+const INSN=["tontolaba","comemierdas","chupapollas","lameculos","bocachancla","cabezabuque","chupóptero","culo gordo","culito prieto","puterío andante","bocazas","mal polvo","cara de acelga","piltrafilla","cabeza de chorlito","sinvergüenza"];
+const GEN={"@pepo":"m","@edu":"m","@carlota":"f","@vega":"f"};const gOf=a=>(typeof PHOTOS!=="undefined"&&PHOTOS[a]&&PHOTOS[a].g)||GEN[a]||"";
+const insL=g=>g==="m"?INSM.concat(INSN):g==="f"?INSF.concat(INSN):INSN;
+const insK=(k,g)=>{if(g===undefined)try{g=gOf(me.av)}catch(e){g=""}const L=insL(g);return L[((k|0)*7+3)%L.length]};
+const insR=g=>{const L=insL(g);return L[Math.floor(Math.random()*L.length)]};
 const T=[],ADJ=[];
 const link=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a)};
 const add=(x,y)=>{T.push({x,y,cat:0,disc:false});ADJ.push([]);return T.length-1};
@@ -312,7 +316,7 @@ async function unlock(pw){const r=await fetch("grupo.enc?"+VER,{cache:"no-store"
  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(e.s),iterations:e.it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
  const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(e.i)},key,b(e.c)));const L=normLore(JSON.parse(pt));if(!L)throw new Error("vacío");
  LORE=L;usedL.forEach(x=>x.clear());try{localStorage.setItem("mpjm-lore",pt);localStorage.setItem("mpjm-pw",pw.trim().toLowerCase())}catch(_){}return L}
-function drawLore(cat){if(!LORE)return null;const d=LORE.L[cat];if(!d.length||(cat!==5&&Math.random()>.45))return null;if(usedL[cat].size>=d.length)usedL[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(usedL[cat].has(i));usedL[cat].add(i);return d[i]}
+function drawLore(cat){if(!LORE)return null;const d=LORE.L[cat];if(!d.length||(cat!==5&&Math.random()>.45))return null;if(cat===5){const fk=Math.random()<.5,ix=d.map((x,i)=>i).filter(i=>(d[i][1][0]==="❌")===fk);if(ix.length){let fr=ix.filter(i=>!usedL[5].has(i));if(!fr.length){ix.forEach(i=>usedL[5].delete(i));fr=ix}const i=fr[Math.floor(Math.random()*fr.length)];usedL[5].add(i);return d[i]}}if(usedL[cat].size>=d.length)usedL[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(usedL[cat].has(i));usedL[cat].add(i);return d[i]}
 function cardText(c){const d=cd(c);if(c.cat===2&&Array.isArray(d))return d[0]+" (prohibido: "+d.slice(1).join(", ")+")";if(isA(c))return d[1];return d}
 function pie(d,sz,nw){const r=46,c=50;let h='<svg class="pie" width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#2b1d16" stroke-width="4"/>';
  for(let k=0;k<6;k++){const a0=(k*60-90)*Math.PI/180,a1=((k+1)*60-90)*Math.PI/180,on=d.includes(k);
@@ -410,19 +414,19 @@ function load(){try{const v=JSON.parse(localStorage.getItem("mpjm4"));if(v&&v.te
 function pub(){S.now=Date.now();S.ver=VER;if(!PHONE)try{sndDiff(Object.assign({},S,{pl:Object.values(pl).map(p=>[0,0,0,0,p.on?1:0])}))}catch(e){}S.ver=VER;S.fn=LORE?LORE.fn:null;S.pl=Object.entries(pl).sort((a,b)=>a[1].j-b[1].j).map(([k,p])=>[p.name,p.team,p.av,k,p.on?1:0]);const fo=S.pl.find(q=>q[4]);S.anf=fo?fo[3]:null;save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 const PW={squirt:["💦","Squirt en los ojos","No ven el número del dado: eligen camino a ciegas."],
- trucado:["🎲","Dado trucado","Su próxima tirada saca un 1, sí o sí."],
- porro:["🌿","Porro compartido","Van tan fumaos que su próxima tirada vale la mitad."],
+ trucado:["🍑","Dado en el ano","Les metes el dado por el ano: su próxima tirada saca un 1, sí o sí."],
+ porro:["🦙","¡Oh Dios, te has convertido en peruano!","Os convertís en peruanos y vuestra próxima tirada vale la mitad."],
  resaca:["🍺","Resacón","Su próxima prueba tiene la mitad de tiempo."],
- gayumbos:["🩲","Bajada de gayumbos","Pierden su próximo turno buscando los calzoncillos."],
- gatillazo:["🍆","Gatillazo","Aunque acierten su próxima prueba, no repiten turno."],
- pota:["🤮","Pota encima","Les potas encima y vuelven a la casilla de antes."]};
+ gayumbos:["🥛","Corrida en la cara","Pierden su próximo turno limpiándose la corrida de la cara."],
+ gatillazo:["🕳️","Ese agujero no es","Aunque acierten su próxima prueba no repiten: si te equivocas de agujero, aunque la metas, no repites, chaval."],
+ pota:["🤮","Eduardo te pota encima mientras duermes","Vuelven a la casilla de antes, oliendo a pota de Eduardo."]};
 function offerPowers(w){let s="";S.teams.forEach((t,k)=>{if(k===w)return;const ks=Object.keys(PW).sort(()=>Math.random()-.5).slice(0,3);if(players(k).some(p=>p.on)){t.po=ks;t.poAt=Date.now();s+=" ⚡ "+t.n+": elegid superpoder en el móvil."}else{givePw(k,ks[0]);s+=" ⚡ "+t.n+" recibe "+PW[ks[0]][0]+" "+PW[ks[0]][1]+"."}});return s}
 function givePw(k,id){const t=S.teams[k];t.po=null;(t.pw=t.pw||[]).push(id);if(t.pw.length>4)t.pw.shift()}
 function usePw(by,i,to){if(["lobby","win"].includes(S.ph))return;const B=S.teams[by],T=S.teams[to];if(!T||to===by||!B||!B.pw||!PW[B.pw[i]])return;const id=B.pw[i];
  if(id==="pota"&&to===S.t&&["spin","dir","move"].includes(S.ph))return;
  B.pw.splice(i,1);T.cu=T.cu||{};if(id==="pota"){T.pos=T.prev!=null?T.prev:START;T.prev=null}else T.cu[id]=1;
  S.zap={id,by,to,at:Date.now()};pub()}
-function passTurn(){const n=S.teams.length;let s="";for(let g=0;g<n;g++){S.t=(S.t+1)%n;const cu=S.teams[S.t].cu;if(cu&&cu.gayumbos){delete cu.gayumbos;s+=" 🩲 "+S.teams[S.t].n+" pierde el turno buscando los gayumbos.";continue}break}return s}
+function passTurn(){const n=S.teams.length;let s="";for(let g=0;g<n;g++){S.t=(S.t+1)%n;const cu=S.teams[S.t].cu;if(cu&&cu.gayumbos){delete cu.gayumbos;s+=" 🩲 "+S.teams[S.t].n+" pierde el turno limpiándose la corrida de la cara.";continue}break}return s}
 let zapSeen=0;function showZap(z){if(!z||z.at===zapSeen)return;zapSeen=z.at;if(Date.now()-z.at>6000)return;const P=PW[z.id],X=(PHONE?H:S).teams;if(!P||!X[z.by]||!X[z.to])return;
  const d=document.createElement("div");d.className="zap"+(z.id==="squirt"?" zsq":"");d.innerHTML='<div class="zin paper"><div class="ze">'+P[0]+'</div><b style="color:'+X[z.by].c+'">'+esc(X[z.by].n)+'</b> le hace<div class="zn">'+esc(P[1])+'</div>a <b style="color:'+X[z.to].c+'">'+esc(X[z.to].n)+'</b><div class="small">'+esc(P[2])+'</div></div>';document.body.appendChild(d);sfx("zap");setTimeout(()=>d.remove(),4200)}
 const curH=t=>{const a=(t.pw||[]).map(id=>PW[id]?PW[id][0]:"").join(""),b=Object.keys(t.cu||{}).map(id=>PW[id]?PW[id][0]:"").join("");return(a?'<span class="pwz" title="Superpoderes">⚡'+a+'</span>':'')+(b?'<span class="pwz cu" title="Les han echado">😵'+b+'</span>':'')+(t.po?'<span class="pwz">⚡ eligiendo…</span>':'')};
@@ -431,8 +435,8 @@ const players=team=>Object.values(pl).filter(p=>p.team===team);
 function doRoll(perf){
  if(S.ph!=="roll")return;
  S.die=1+Math.floor(Math.random()*6);S.perf=perf;const t=S.teams[S.t],cu=t.cu||(t.cu={});let dm="";
- if(cu.trucado){delete cu.trucado;S.die=1;dm+="🎲 Dado trucado: ¡un 1 de toda la vida! "}
- if(cu.porro){delete cu.porro;S.die=Math.max(1,Math.ceil(S.die/2));dm+="🌿 Vais fumaos: tirada a la mitad. "}
+ if(cu.trucado){delete cu.trucado;S.die=1;dm+="🍑 Dado en el ano: ¡un 1 de toda la vida! "}
+ if(cu.porro){delete cu.porro;S.die=Math.max(1,Math.ceil(S.die/2));dm+="🦙 ¡Oh Dios, os habéis convertido en peruanos! Tirada a la mitad. "}
  S.blind=!!cu.squirt;delete cu.squirt;if(S.blind)dm+="💦 ¡Squirt en los ojos! "+t.n+" no ve el dado: elegid camino a ciegas.";if(dm)S.msg=dm;
  next("spin");pub();
  setTimeout(()=>{if(S.ph!=="spin")return;S.opts=moves(S.teams[S.t].pos,S.die);next("dir");pub()},1900);
@@ -453,9 +457,9 @@ function resolve(ok){
  if(ok){
   if(c.disc){tm.d.push(c.cat);S.lw=[S.t,c.cat];confetti(160,[CATS[c.cat].c,tm.c,"#fff"]);if(tm.d.length>=CATS.length){next("win");S.win=S.t;S.card=null;pub();confetti(400,PAL);return}S.msg=was+"¡"+tm.n+" gana la sección "+CATS[c.cat].n+"!";ex=offerPowers(S.t)}
   else{S.msg=was+"¡Acertado!";confetti(60,[tm.c,"#fff"])}
-  if(cu.gatillazo){delete cu.gatillazo;again=false;S.msg+=" Pero 🍆 GATILLAZO: no repetís."}
+  if(cu.gatillazo){delete cu.gatillazo;again=false;S.msg+=" Pero 🕳️ ESE AGUJERO NO ES: aunque la hayáis metido, no repetís, chaval."}
   else S.msg+=" "+tm.n+" vuelve a tirar."+(c.disc?"":" (Los quesitos solo se ganan en las casillas grandes con ★)");
- }else S.msg=was+"Fallado, "+insR()+".";
+ }else S.msg=was+"Fallado, "+insR(gOf((pl[c.perf]||{}).av))+".";
  if(!again){const sk=passTurn();S.msg+=sk+" Turno de "+S.teams[S.t].n+"."}
  S.msg+=ex;S.card=null;next("roll");pub();
 }
@@ -547,7 +551,7 @@ function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d")
 let lastSec=-1;function tickHost(){const t=$("tmr");if(t&&S.card&&S.card.go){const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));if(t.textContent!=String(s)){t.textContent=s;if(s!==lastSec){if(s<=5&&s>0)sfx("tick");if(s===0&&lastSec>0)sfx("buzz");lastSec=s}}t.classList.toggle("hot",s<=10)}}
 function setTeams(k){const old=S.teams;S.teams=Array.from({length:k},(_,i)=>old[i]||{n:"Equipo "+(i+1),c:PAL.find(c=>!old.some(t=>t.c===c))||PAL[i],pos:START,d:[]});for(const p of Object.values(pl))if(p.team!==null&&p.team>=k)p.team=null;S.lmsg="";pub()}
 function randTeams(){const ps=Object.keys(pl).filter(k=>pl[k].on).sort(()=>Math.random()-.5),k=S.teams.length;ps.forEach((id,i)=>pl[id].team=i%k);S.shuf=(S.shuf||0)+1;S.lmsg="";pub();rattle()}
-function startGame(force){for(const[k,p]of Object.entries(pl))if(!p.on)delete pl[k];const ps=Object.values(pl);
+function startGame(force){S.teams.forEach(t=>{delete t.fa;delete t.fh});for(const[k,p]of Object.entries(pl))if(!p.on)delete pl[k];const ps=Object.values(pl);
  for(const p of ps)if(p.team===null){const cnt=S.teams.map((t,k)=>ps.filter(q=>q.team===k).length);p.team=cnt.indexOf(Math.min(...cnt))}
  if(ps.length){const keep=S.teams.map((t,k)=>k).filter(k=>ps.some(p=>p.team===k));if(keep.length<S.teams.length){S.teams=keep.map(k=>S.teams[k]);for(const p of ps)p.team=keep.indexOf(p.team)}}
  S.t=0;S.msg="";S.lmsg="";next("roll");pub();rattle()}
@@ -601,7 +605,7 @@ function hostNet(){
     if(m.t==="rand"){randTeams();return}
     if(m.t==="start"){startGame(false);return}}
    if(m.t==="tn"&&p.team!==null){const n=String(m.name||"").trim().slice(0,24);if(n){S.teams[p.team].n=n;stageKey="";pub()}return}
-   if(m.t==="tf"&&p.team!==null){const tm=S.teams[p.team];if(m.fa!=null&&(m.fa===""||ACCSVG[m.fa]))tm.fa=m.fa;if(m.fh!=null&&HOLD.some(h=>h[0]===m.fh))tm.fh=m.fh;stageKey="";lobbyKey="";pub();return}
+   if(0&&m.t==="tf"&&p.team!==null){const tm=S.teams[p.team];if(m.fa!=null&&(m.fa===""||ACCSVG[m.fa]))tm.fa=m.fa;if(m.fh!=null&&HOLD.some(h=>h[0]===m.fh))tm.fh=m.fh;stageKey="";lobbyKey="";pub();return}
    if(m.t==="pk"&&p.team!==null){const t=S.teams[p.team];if(t&&t.po&&t.po.includes(m.id)){givePw(p.team,m.id);S.msg=(S.msg||"").replace(" ⚡ "+t.n+": elegid superpoder en el móvil.","");pub()}return}
    if(m.t==="pw"&&p.team!==null){usePw(p.team,+m.i,+m.to);return}
    if(m.t==="tc"&&p.team!==null){const col=PAL[+m.c];if(col&&!S.teams.some((t,k)=>k!==p.team&&t.c===col)){S.teams[p.team].c=col;stageKey="";pub()}return}
@@ -651,7 +655,7 @@ let selPw=-1;function renderPhone(force){if(LEFT)return;
   $("pa").innerHTML=h+'</div>';
   $("pa").querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send({t:"nt",k:+b.dataset.nt}));
   $("rnd")&&($("rnd").onclick=()=>hc&&hc.open&&hc.send({t:"rand"}));$("stg")&&($("stg").onclick=()=>hc&&hc.open&&hc.send({t:"start"}));
-  Ls.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><div class="sec"><h2>Equipos</h2></div>'+teamList()+(myT?'<div class="paper pane"><b>Tu equipo</b><div class="sw">'+PAL.map((col,i)=>{const taken=H.teams.some((t,k)=>k!==me.team&&t.c===col);return'<button data-c="'+i+'" class="'+(myT.c===col?"sel":"")+'" style="--c:'+col+'" '+(taken?"disabled":"")+' aria-label="Color '+(i+1)+'"></button>'}).join("")+'</div>'+fichaUI(myT)+'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="tnm" maxlength="24" placeholder="Renombrar equipo"><button id="tnb">OK</button></div></div>':'')+'<div class="row" style="justify-content:stretch;flex-wrap:nowrap"><button id="cn" style="flex:1">Cambiar nombre</button><button id="ca" style="flex:1">Cambiar avatar</button></div><button id="bye" style="background:transparent;box-shadow:none;border-style:dashed">🚪 Salir de la partida</button></div>';
+  Ls.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><div class="sec"><h2>Equipos</h2></div>'+teamList()+(myT?'<div class="paper pane"><b>Tu equipo</b><div class="sw">'+PAL.map((col,i)=>{const taken=H.teams.some((t,k)=>k!==me.team&&t.c===col);return'<button data-c="'+i+'" class="'+(myT.c===col?"sel":"")+'" style="--c:'+col+'" '+(taken?"disabled":"")+' aria-label="Color '+(i+1)+'"></button>'}).join("")+'</div>'+'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="tnm" maxlength="24" placeholder="Renombrar equipo"><button id="tnb">OK</button></div></div>':'')+'<div class="row" style="justify-content:stretch;flex-wrap:nowrap"><button id="cn" style="flex:1">Cambiar nombre</button><button id="ca" style="flex:1">Cambiar avatar</button></div><button id="bye" style="background:transparent;box-shadow:none;border-style:dashed">🚪 Salir de la partida</button></div>';
   bindTeams(Ls);Ls.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send({t:"tc",c:+b.dataset.c}));Ls.querySelectorAll("[data-fa],[data-fh]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send(b.dataset.fa!=null?{t:"tf",fa:b.dataset.fa}:{t:"tf",fh:b.dataset.fh}));
   $("tnb")&&($("tnb").onclick=()=>{const n=$("tnm").value.trim();if(n&&hc&&hc.open){hc.send({t:"tn",name:n});$("tnm").value=""}});
   $("cn").onclick=()=>{editName=true;renderPhone(true)};$("bye")&&($("bye").onclick=leave);$("ca").onclick=()=>{editAv=true;renderPhone(true)};return}
@@ -699,7 +703,7 @@ let selPw=-1;function renderPhone(force){if(LEFT)return;
  if($("pcv"))padInit($("pcv"));
  }
  if(["tnm"].includes(document.activeElement?.id))return;
- Ls.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><div class="sec"><h2>Equipos</h2></div>'+teamList()+'<div class="paper pane"><b>Tu equipo</b><div class="sw">'+PAL.map((col,i)=>{const taken=H.teams.some((t,k)=>k!==me.team&&t.c===col);return'<button data-c="'+i+'" class="'+(my.c===col?"sel":"")+'" style="--c:'+col+'" '+(taken?"disabled":"")+' aria-label="Color '+(i+1)+'"></button>'}).join("")+'</div>'+fichaUI(my)+'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="tnm" maxlength="24" placeholder="Renombrar equipo"><button id="tnb">OK</button></div><div class="row" style="justify-content:stretch;flex-wrap:nowrap"><button id="cn" style="flex:1">Cambiar nombre</button><button id="ca" style="flex:1">Cambiar avatar</button></div><button id="bye" style="background:transparent;box-shadow:none;border-style:dashed">🚪 Salir de la partida</button></div></div>';
+ Ls.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><div class="sec"><h2>Equipos</h2></div>'+teamList()+'<div class="paper pane"><b>Tu equipo</b><div class="sw">'+PAL.map((col,i)=>{const taken=H.teams.some((t,k)=>k!==me.team&&t.c===col);return'<button data-c="'+i+'" class="'+(my.c===col?"sel":"")+'" style="--c:'+col+'" '+(taken?"disabled":"")+' aria-label="Color '+(i+1)+'"></button>'}).join("")+'</div>'+'<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="tnm" maxlength="24" placeholder="Renombrar equipo"><button id="tnb">OK</button></div><div class="row" style="justify-content:stretch;flex-wrap:nowrap"><button id="cn" style="flex:1">Cambiar nombre</button><button id="ca" style="flex:1">Cambiar avatar</button></div><button id="bye" style="background:transparent;box-shadow:none;border-style:dashed">🚪 Salir de la partida</button></div></div>';
  bindTeams(Ls);
  Ls.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send({t:"tc",c:+b.dataset.c}));Ls.querySelectorAll("[data-fa],[data-fh]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send(b.dataset.fa!=null?{t:"tf",fa:b.dataset.fa}:{t:"tf",fh:b.dataset.fh}));
  $("tnb").onclick=()=>{const n=$("tnm").value.trim();if(n&&hc&&hc.open){hc.send({t:"tn",name:n});$("tnm").value=""}};
