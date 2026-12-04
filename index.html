@@ -169,6 +169,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 .pwp{gap:8px}.pwb{display:grid;grid-template-columns:auto 1fr;gap:0 10px;text-align:left;align-items:center;width:100%}.pwb span{grid-row:span 2;font-size:34px}.pwb small{font-weight:700;font-size:13px}.pwb.sel{outline:4px solid var(--ink);background:#fff6c9}
 .prs{position:fixed;left:1vw;bottom:0;z-index:40;pointer-events:none;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-end;transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .4s}
 .prs.off{transform:translateY(110%);opacity:0}.prs3{flex:none;width:min(19vw,250px);height:min(28vw,370px);font-size:120px;display:grid;place-items:end center}
+.prs.up{flex-direction:column;align-items:flex-start}.prs.up .pbub{margin:0 0 -10px 10px;max-width:min(24vw,330px)}.prs.up .pbub::after{left:40px;bottom:-26px;border:12px solid transparent;border-top:16px solid var(--ink)}
 .prs.big .prs3{width:min(23vw,300px);height:min(34vw,440px)}
 .pbub{position:relative;margin:0 0 min(9vw,110px) 6px;max-width:min(52vw,700px);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:12px 18px;font:800 clamp(16px,1.55vw,23px)/1.3 Nunito,system-ui,sans-serif;color:var(--ink);box-shadow:0 6px 0 var(--ink);animation:pop .4s cubic-bezier(.3,1.8,.5,1) both}
 .pbub::after{content:"";position:absolute;left:-26px;bottom:26px;border:12px solid transparent;border-right:16px solid var(--ink)}.pbub b{font-family:"Titan One";font-weight:400;display:block;font-size:1.15em}
@@ -230,7 +231,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
   <div class="top"><div class="logo"><h1>El mejor puto juego de mesa</h1><p>que has visto en tu puta vida, cabrón hijo de puta</p></div>
    <div id="score" class="score"></div>
    <div class="tools">
-    <button id="mus" title="Música" style="min-height:0;padding:8px 14px;border-radius:14px">🎵</button>
+    
     <details class="pop" id="qrd"><summary>📱 Unirse</summary><div class="popc"><div class="qr" id="qr"></div><p class="small" style="margin:8px 0 0">Escanea para unirte o volver a entrar<br>Sala <b id="code"></b></p></div></details>
     <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="hstart" style="width:100%;margin-bottom:8px">Empezar desde la tele</button><button id="reset" style="width:100%">Reiniciar partida</button><div style="border-top:2px dashed #2b1d1633;margin-top:10px;padding-top:10px"><b>🍻 Cartas del grupo</b><p id="lorest" class="small" style="margin:4px 0 8px"></p><div id="pwrow" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px"><input id="lpw" placeholder="Contraseña" autocomplete="off" style="min-width:0"><button id="lpwb" style="padding:6px 12px">🔓</button></div><label class="btnlike" style="display:block;text-align:center;cursor:pointer;width:100%">📥 Cargar archivo<input type="file" id="lorefile" accept=".json,application/json" hidden></label><button id="lorerm" style="width:100%;margin-top:8px">Quitar cartas del grupo</button><p class="small" style="margin:6px 0 0;opacity:.7">Se guardan solo en este navegador. No se suben a ningún sitio.</p></div></div></details>
    </div></div>
@@ -245,7 +246,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="24";
+const VER="25";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -350,7 +351,7 @@ let actx=null;
 function rattle(){try{actx=actx||new AudioContext();const t0=actx.currentTime;for(let i=0;i<9;i++){const t=t0+i*0.06+i*i*0.012,len=0.04,b=actx.createBuffer(1,actx.sampleRate*len,actx.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,3);
  const s=actx.createBufferSource(),g=actx.createGain(),f=actx.createBiquadFilter();f.type="bandpass";f.frequency.value=1800+Math.random()*1500;g.gain.value=0.5*(1-i/10);s.buffer=b;s.connect(f).connect(g).connect(actx.destination);s.start(t)}}catch(e){}}
 /* ---------- SONIDOS Y MÚSICA ---------- */
-let master=null,musG=null,sfxG=null,musOn=(()=>{try{return localStorage.getItem("mpjm-mus")!=="0"}catch(e){return true}})(),musT=null,musStep=0,musNext=0;
+let master=null,musG=null,sfxG=null,musOn=false,musT=null,musStep=0,musNext=0;
 function ac(){try{actx=actx||new AudioContext();if(actx.state==="suspended")actx.resume();if(!master){master=actx.createGain();master.gain.value=.9;master.connect(actx.destination);sfxG=actx.createGain();sfxG.gain.value=.55;sfxG.connect(master);musG=actx.createGain();musG.gain.value=0;musG.connect(master)}return actx}catch(e){return null}}
 function tone(f,d,o){const a=ac();if(!a)return;o=o||{};const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();os.type=o.type||"square";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.value=f*.03;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+d)}
@@ -445,7 +446,7 @@ function givePw(k,id){const t=S.teams[k];t.po=null;(t.pw=t.pw||[]).push(id);if(t
 function usePw(by,i,to){if(["lobby","win"].includes(S.ph))return;const B=S.teams[by],T=S.teams[to];if(!T||to===by||!B||!B.pw||!PW[B.pw[i]])return;const id=B.pw[i];
  if(id==="pota"&&to===S.t&&["spin","dir","move"].includes(S.ph))return;
  B.pw.splice(i,1);T.cu=T.cu||{};if(id==="pota"){T.pos=T.prev!=null?T.prev:START;T.prev=null}else T.cu[id]=1;
- S.zap={id,by,to,at:Date.now()};pub()}
+ S.zap={id,by,to,at:Date.now()};pub();setTimeout(()=>paco(fillP(PL.pw[id],{V:T.n}),"cheer"),4300)}
 function passTurn(){const n=S.teams.length;let s="";for(let g=0;g<n;g++){S.t=(S.t+1)%n;const cu=S.teams[S.t].cu;if(cu&&cu.gayumbos){delete cu.gayumbos;s+=" 🩲 "+S.teams[S.t].n+" pierde el turno limpiándose la corrida de la cara.";continue}break}return s}
 let zapSeen=0;function showZap(z){if(!z||z.at===zapSeen)return;zapSeen=z.at;if(Date.now()-z.at>6000)return;const P=PW[z.id],X=(PHONE?H:S).teams;if(!P||!X[z.by]||!X[z.to])return;
  const d=document.createElement("div");d.className="zap"+(z.id==="squirt"?" zsq":"");d.innerHTML='<div class="zin paper"><div class="ze">'+P[0]+'</div><b style="color:'+X[z.by].c+'">'+esc(X[z.by].n)+'</b> le hace<div class="zn">'+esc(P[1])+'</div>a <b style="color:'+X[z.to].c+'">'+esc(X[z.to].n)+'</b><div class="small">'+esc(P[2])+'</div></div>';document.body.appendChild(d);sfx("zap");setTimeout(()=>d.remove(),4200)}
@@ -464,14 +465,14 @@ function doRoll(perf){
 function doMove(k){
  if(S.ph!=="dir"||!S.opts[k])return;const path=S.opts[k],tgt=path.at(-1);S.teams[S.t].prev=S.teams[S.t].pos;next("move");S.opts=[];pub();let j=0;
  clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=path[j++];pub();
-  if(j>=path.length){clearInterval(animT);S.blind=false;setTimeout(()=>{if(sqCat(tgt)===6){S.msg="🎲 Casilla de dado: "+tm.n+" tira otra vez.";next("roll");pub()}else startCard(sqCat(tgt),S.perf)},350)}},360);
+  if(j>=path.length){clearInterval(animT);S.blind=false;setTimeout(()=>{if(sqCat(tgt)===6){S.msg="🎲 Casilla de dado: "+tm.n+" tira otra vez.";next("roll");pub();paco(fillP(pick(PL.dice),{T:tm.n}),"cheer")}else startCard(sqCat(tgt),S.perf)},350)}},360);
 }
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
  let x=null,alt=0;const mem=players(S.t);
  if(cat===4){const P=PAREJA.concat(LORE?LORE.P:[]),others=mem.filter(p=>p!==pl[perf]),pool=others.length?others:Object.values(pl).filter(p=>p.on&&p!==pl[perf]),y=pool.length?pool[Math.floor(Math.random()*pool.length)]:null,nm=y?y.name:"tu pareja";const gg=y?gOf(y.av):"";x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm).replace(/(\p{L}+)o\/a\b/gu,(m,w)=>gg==="f"?w+"a":gg==="m"?w+"o":m),"Contesta "+((pl[perf]||{}).name||"quien tiene la carta")+" y "+nm+" dice si acierta","p"]}
  if(!x)x=drawLore(cat);if(!x&&cat===5){S.msg="🔒 Las cartas del grupo están bloqueadas: poned la contraseña en ⚙️. "+S.teams[S.t].n+" tira otra vez.";next("roll");pub();return}
- S.card={t0:Date.now(),cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}const cu=S.teams[S.t].cu;if(cu&&cu.resaca){delete cu.resaca;S.card.dur=Math.round(S.card.dur/2);S.card.rs=1}S.msg="";pub()}
-function startTimer(){if(!S.card||S.card.go)return;S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
+ S.card={t0:Date.now(),cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}const cu=S.teams[S.t].cu;if(cu&&cu.resaca){delete cu.resaca;S.card.dur=Math.round(S.card.dur/2);S.card.rs=1}S.msg="";pub();if(Math.random()<.75)setTimeout(()=>{if(S.ph==="card"&&!S.card.go)paco(fillP(pick(PL.cat[cat]),{T:S.teams[S.t].n,I:insR(gOf((pl[perf]||{}).av))}),"point")},1800)}
+function startTimer(){if(!S.card||S.card.go)return;pacoOff();S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card,was="Era: "+cardText(c)+". ",cu=tm.cu||(tm.cu={});let again=ok,ex="";
  if(ok){
@@ -482,6 +483,9 @@ function resolve(ok){
  }else S.msg=was+"Fallado, "+insR(gOf((pl[c.perf]||{}).av))+".";
  if(!again){const sk=passTurn();S.msg+=sk+" Turno de "+S.teams[S.t].n+"."}
  S.msg+=ex;S.card=null;next("roll");pub();
+ {const o={T:tm.n,I:insR(gOf((pl[c.perf]||{}).av)),N:S.teams[S.t].n,Q:tm.d.length};let L;
+  if(ok&&c.disc)L=fillP(tm.d.length===CATS.length-1?PL.q5:pick(PL.q),o);else if(ok&&!again)L=fillP(PL.gat,o);else if(ok)L=fillP(pick(PL.ok),o);else L=fillP(pick(PL.ko),o);
+  setTimeout(()=>paco(L,ok?"cheer":"idle"),500)}
 }
 function onAct(peer,p,a){
  if(!a||a.id!==S.id)return;const mine=p.team===S.t,perf=S.card&&S.card.perf===peer;
@@ -584,11 +588,32 @@ function say(txt,pose,done){const b=$("pbub"),id=++tourN;b.classList.remove("hid
  try{speechSynthesis.cancel();if(!spkVoice)pickVoice();const u=new SpeechSynthesisUtterance(plain.replace(/[^\p{L}\p{N}\s.,;:¿?¡!'()-]/gu,""));u.lang="es-ES";if(spkVoice)u.voice=spkVoice;u.rate=1.08;u.pitch=.85;
   let started=false;u.onstart=()=>{started=true;clearTimeout(fb)};u.onend=()=>{if(started)end()};u.onerror=()=>{};speechSynthesis.speak(u);
   setTimeout(()=>{if(!started&&!speechSynthesis.speaking){}},1500)}catch(e){}}
-let prsK="";function prsUpd(){const p=$("prs");if(!p)return;const on=["lobby","tour","win"].includes(S.ph);p.classList.toggle("off",!on);p.classList.toggle("big",S.ph==="tour");if(P3)P3.show(on);
- const k=S.ph+"|"+(S.ph==="win"?S.win:"");if(k===prsK)return;prsK=k;
+let prsK="",prsTalk=false,prsHide=null;const STAGE=["lobby","tour","win"];
+function prsVis(){const p=$("prs");if(!p)return;const on=STAGE.includes(S.ph)||prsTalk;p.classList.toggle("off",!on);p.classList.toggle("big",S.ph==="tour");p.classList.toggle("up",S.ph==="card");if(P3&&on)P3.show(true);if(P3&&!on)setTimeout(()=>{if(!(STAGE.includes(S.ph)||prsTalk))P3.show(false)},700)}
+function prsUpd(){if(!$("prs"))return;prsVis();
+ const k=S.ph+"|"+(S.ph==="win"?S.win:""),pk=prsK;if(k===prsK)return;prsK=k;
  if(S.ph==="lobby"){shutUp();if(P3)P3.pose("wave");const b=$("pbub");b.classList.remove("hidden");b.innerHTML="<b>¡Entrad, "+esc(insR())+"!</b>Escanead el QR con el móvil. Cuando estéis todos, el anfitrión le da a empezar.";setTimeout(()=>{if(S.ph==="lobby"&&P3)P3.pose("idle")},3000)}
- else if(S.ph==="win"&&S.teams[S.win])say("<b>¡Y los campeones son… "+esc(S.teams[S.win].n)+"!</b>El resto, a fregar, "+esc(insR())+".","cheer");
- else if(S.ph!=="tour")shutUp()}
+ else if(S.ph==="win"&&S.teams[S.win]){prsTalk=false;say("<b>¡Y los campeones son… "+esc(S.teams[S.win].n)+"!</b>El resto, a fregar, "+esc(insR())+".","cheer")}
+ else if(/^(lobby|tour)/.test(pk)&&!prsTalk)shutUp()}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function paco(txt,pose){if(PHONE||!$("prs")||STAGE.includes(S.ph))return;clearTimeout(prsHide);prsTalk=true;prsVis();
+ say(txt,pose||"idle",()=>{prsHide=setTimeout(()=>{prsTalk=false;if(!STAGE.includes(S.ph)){$("pbub").classList.add("hidden");prsVis();setTimeout(()=>{if(!prsTalk&&!STAGE.includes(S.ph)&&P3)P3.show(false)},700)}},900)})}
+function pacoOff(){if(!prsTalk)return;clearTimeout(prsHide);shutUp();prsTalk=false;prsVis()}
+const PL={
+ cat:[["¡Mímica para {T}! Ni un ruidito, {I}.","Mímica. A ver esas manos, {T}.","Toca mímica. Que no se os escape ni un gemido."],
+  ["¡Dibujo! Y nada de dibujar pollas, que os conozco.","Dibujo para {T}. Picasso estaría llorando.","Toca dibujar, {I}. Sin letras, tramposos."],
+  ["Prohibido. Cuidadito con lo que decís, {I}.","¡Palabras prohibidas! Se os escapa una y a la puta calle.","Prohibido para {T}. Pensad antes de hablar, por una vez."],
+  ["Pregunta para {T}. A ver si sabéis algo aparte de beber.","¡Preguntas! Una sola respuesta, {I}.","Cultura general para {T}. Esto va a doler."],
+  ["¡Pareja! A ver cuánto os conocéis de verdad.","Pregunta de pareja. Como falles, esta noche duermes en el sofá.","Pareja para {T}. Que se note el amor, {I}."],
+  ["¿Quién lo dijo? Ahora salen vuestros trapos sucios.","¡Frase del grupo! Alguien se va a poner rojo.","¿Real o inventada, {I}? Pensadlo bien."]],
+ ok:["¡Muy bien, {T}! Seguid tirando.","¡Acertado! Hasta un reloj parado acierta dos veces al día.","¡Eso es! {T} vuelve a tirar.","¡Toma ya! Ni yo me lo creo, {I}.","¡Bien jugado, {I}! Otra vez."],
+ ko:["¡Fallado! Qué vergüenza, {I}.","Fallado. {T}, sois una decepción para vuestras madres.","¡Nada! Le toca a {N}. Y vosotros, a llorar.","Fallado, {I}. Ni con ayuda.","¡Uyyy! Fallado. Le toca a {N}."],
+ q:["¡Quesito para {T}! Ya llevan {Q}.","¡Toma quesito, {T}! Van {Q}.","¡Quesitazo! {T} suma {Q}. Los demás, elegid un superpoder y jodedles."],
+ q5:"¡Cuidado! A {T} solo le falta un quesito. ¡Haced algo, {I}!",
+ gat:"¡Ese agujero no era, {T}! Aunque la hayáis metido, no repetís.",
+ dice:["¡Casilla del dado! Tirad otra vez, {T}.","Dado gratis para {T}. Qué suerte tienen algunos."],
+ pw:{squirt:"¡Squirt en los ojos para {V}! A ciegas, chavales.",trucado:"¡Dado en el ano para {V}! Eso tiene que doler.",porro:"¡Oh Dios! {V} se ha convertido en peruano.",resaca:"Resacón para {V}. Menos tiempo y más dolor de cabeza.",gayumbos:"¡Corrida en la cara para {V}! A limpiarse, que pierden el turno.",gatillazo:"Ese agujero no es, {V}. Aunque la metáis, no repetís.",pota:"¡Eduardo os ha potado encima mientras dormíais, {V}! Para atrás."}};
+const fillP=(t,o)=>t.replace(/\{(\w)\}/g,(m,k)=>o[k]!=null?esc(String(o[k])):m);
 function shutUp(){tourN++;try{speechSynthesis.cancel()}catch(e){}if(P3)P3.talk(false);$("pbub").classList.add("hidden")}
 const firstOf=f=>{for(let i=0;i<N;i++)if(f(T[i],i))return i;return START};
 function tourSteps(){const cat=c=>firstOf((q,i)=>q.cat===c&&!q.disc&&OUT.includes(i)),dsc=firstOf(q=>q.disc),V=(i,z)=>({x:T[i].x,y:T[i].y,z:z||2});
@@ -809,7 +834,7 @@ else{
  $("lorerm").onclick=()=>{LORE=null;try{localStorage.removeItem("mpjm-lore");localStorage.removeItem("mpjm-pw")}catch(_){}loreUI()};
  $("hstart").onclick=()=>{if(S.ph==="lobby")startGame(true)};
  import("./host3d.js?v="+VER).then(m=>{P3=m.init($("prs3"));prsK="";prsUpd()}).catch(e=>{$("prs3").textContent="🤵"});renderHost();setInterval(tickHost,250);setInterval(sweep,5000);hostNet();
- $("mus").textContent=musOn?"🎵":"🔇";$("mus").onclick=e=>{e.stopPropagation();musSet(!musOn)};
+
  $("sndon").onclick=()=>{};const first=()=>{ac();$("sndon").remove();if(musOn)musSet(true);removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true)};addEventListener("pointerdown",first,true);addEventListener("keydown",first,true);
 }
 }
