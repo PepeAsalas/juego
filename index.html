@@ -114,6 +114,13 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 .rules{background:#fff;border:3px solid var(--ink);border-left:12px solid var(--c);border-radius:16px;padding:10px 14px;text-align:left;box-shadow:0 4px 0 var(--ink);max-width:640px}
 .rules .rt{font-family:"Titan One";font-size:18px}.rules p{margin:6px 0 0;font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:15px;line-height:1.3}.rules .rq{font-size:13px;opacity:.75}
 .rules.big .rt{font-size:clamp(20px,2vw,30px)}.rules.big p{font-size:clamp(15px,1.4vw,21px)}.rules.big .rq{font-size:clamp(13px,1.1vw,17px)}
+.sndon{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#ffd23f;font-size:20px;animation:pulse 1.2s infinite}
+.table{overflow:hidden}.board{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.tok.spot{z-index:50!important}.tok.spot .pawn{animation:spot 1s ease-in-out infinite}
+@keyframes spot{50%{transform:translateX(-50%) rotateX(-26deg) translateY(-25%);filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #ffd23f)}}
+.tok.spot::after{content:"";position:absolute;left:-90%;top:0;margin-top:-90%;width:180%;aspect-ratio:1;border:4px dashed #fff;border-radius:50%;animation:spin 6s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.focus{position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#ffd23f;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:8px 22px;font-family:"Titan One";font-size:clamp(20px,2.4vw,34px);white-space:nowrap;animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
 .pawn .bd{width:120%;margin:-18% -10% 0;height:clamp(10px,1.4vw,22px);border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:var(--c);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10}
 .overlay>*{pointer-events:auto}
@@ -200,7 +207,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
     <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="hstart" style="width:100%;margin-bottom:8px">Empezar desde la tele</button><button id="reset" style="width:100%">Reiniciar partida</button><div style="border-top:2px dashed #2b1d1633;margin-top:10px;padding-top:10px"><b>🍻 Cartas del grupo</b><p id="lorest" class="small" style="margin:4px 0 8px"></p><div id="pwrow" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px"><input id="lpw" placeholder="Contraseña" autocomplete="off" style="min-width:0"><button id="lpwb" style="padding:6px 12px">🔓</button></div><label class="btnlike" style="display:block;text-align:center;cursor:pointer;width:100%">📥 Cargar archivo<input type="file" id="lorefile" accept=".json,application/json" hidden></label><button id="lorerm" style="width:100%;margin-top:8px">Quitar cartas del grupo</button><p class="small" style="margin:6px 0 0;opacity:.7">Se guardan solo en este navegador. No se suben a ningún sitio.</p></div></div></details>
    </div></div>
   <div id="lobby" class="lobby hidden"></div>
-  <div class="table"><div class="board" id="board"></div><div class="overlay" id="stage"></div><div id="ctl" class="ctl paper"></div><div id="toast" class="toast"></div></div>
+  <button id="sndon" class="sndon">🔊 Toca aquí para activar el sonido</button><div class="table"><div class="board" id="board"></div><div class="overlay" id="stage"></div><div id="ctl" class="ctl paper"></div><div id="toast" class="toast"></div></div>
 </div>
 
 <div id="phone" class="hidden"><div id="pa"></div><div id="pl"></div></div>
@@ -209,7 +216,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="16";
+const VER="17";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -218,18 +225,18 @@ const CATS=[
  {n:"Tararear",c:"#a66bff",t:60,help:"Quien tiene la carta tararea la canción sin letra, solo 'na na na'. Su equipo tiene 60 segundos para decir cómo se llama."},
  {n:"¿Quién lo dijo?",c:"#ffd23f",t:30,help:"Sale en la tele una frase de los chats del grupo. El equipo dice si es REAL (alguien la escribió de verdad) o INVENTADA. Si es real, también hay que acertar quién la dijo. 30 segundos."}];
 const PHELP="Es una pregunta sobre quien tiene la carta. Responde su compañero/a de equipo en voz alta y quien tiene la carta dice si ha acertado. 30 segundos.";
-const PAREJA=["¿Qué pediría {X} en un kebab a las 5 de la mañana?","¿Qué emoji usa más {X}?","¿A qué famoso/a se tiraría {X} sin pensarlo?","¿Cuál es la mayor manía de {X}?","¿Qué le da más asco a {X}?","¿A quién del grupo llamaría {X} para esconder un cadáver?","¿Cuál es la canción que más ha quemado {X} este año?","¿Qué bebida pide {X} siempre?","¿Cuál es el mayor miedo de {X}?","¿Qué haría {X} con un millón de euros?","¿Qué serie ha visto {X} más veces?","¿Con qué personaje histórico se iría {X} de cañas?","¿Qué número de pie calza {X}?","¿Cuál es el plato estrella de {X} en la cocina?","¿Qué es lo primero que hace {X} al despertarse?","¿Cuál es el peor corte de pelo que ha llevado {X}?","¿Qué app usa más {X}?","¿Cuál es el insulto favorito de {X}?","¿Rubios/as o morenos/as? ¿Qué prefiere {X}?","¿Cuántos días aguantaría {X} sin móvil?","¿Qué haría {X} si fuera invisible un día?","¿Cuál es el sitio de Rotterdam favorito de {X}?","¿Qué es lo más caro que ha perdido {X} de fiesta?","¿Qué le pone de mala hostia a {X} en dos segundos?","¿Cuál es el peor regalo que ha recibido {X}?","¿A qué hora se acostó {X} anoche?","¿Qué asignatura o tarea odia más {X}?","¿Cuál es el placer culpable de {X}?","¿En qué gasta {X} el dinero de forma más absurda?","¿Qué frase repite {X} todo el rato?"];
+const PAREJA=["¿Qué pediría {X} en un kebab a las 5 de la mañana?","¿Qué emoji usa más {X}?","¿Cuál es la mayor manía de {X}?","¿Qué le da más asco a {X}?","¿A quién del grupo llamaría {X} para esconder un cadáver?","¿Cuál es la canción que más ha quemado {X} este año?","¿Qué bebida pide {X} siempre?","¿Cuál es el mayor miedo de {X}?","¿Qué serie ha visto {X} más veces?","¿Qué número de pie calza {X}?","¿Cuál es el plato estrella de {X} en la cocina?","¿Qué es lo primero que hace {X} al despertarse?","¿Cuál es el peor corte de pelo que ha llevado {X}?","¿Qué app usa más {X}?","¿Rubios/as o morenos/as? ¿Qué prefiere {X}?","¿Cuántos días aguantaría {X} sin móvil?","¿Qué haría {X} si fuera invisible un día?","¿Cuál es el sitio de Rotterdam favorito de {X}?","¿Qué le pone de mala hostia a {X} en dos segundos?","¿Cuál es el peor regalo que ha recibido {X}?","¿A qué hora se acostó {X} anoche?","¿Qué asignatura o tarea odia más {X}?","¿Cuál es el placer culpable de {X}?","¿En qué gasta {X} el dinero de forma más absurda?","¿Qué frase repite {X} todo el rato?"];
 const ACC=[["","Nada"],["bigote","Bigote"],["diadema","Diadema"],["unicejo","Unicejo"],["gafas","Gafas de vacilón"],["gorra","Gorra"],["melena","Melena"],["corona","Corona"]],HOLD=[["","Nada",""],["oppo","Móvil","📱"],["nintendo","Consola","🎮"],["jarra","Jarra","🍺"],["balon","Balón","⚽"],["moto","Moto","🏍️"],["cubata","Cubata","🍹"],["kebab","Kebab","🌯"]];
 const ACCSVG={bigote:'<path d="M50 66C42 58 30 58 24 66C20 72 14 70 12 64C14 76 30 80 50 70C70 80 86 76 88 64C86 70 80 72 76 66C70 58 58 58 50 66Z" fill="#3a2414" stroke="#120a05" stroke-width="3"/>',diadema:'<path d="M8 42Q50-10 92 42" fill="none" stroke="#2b1d16" stroke-width="15" stroke-linecap="round"/><path d="M8 42Q50-10 92 42" fill="none" stroke="#ff4fa3" stroke-width="9" stroke-linecap="round"/><path d="M72 16L54 2 56 30ZM72 16L90 2 88 30Z" fill="#ff4fa3" stroke="#2b1d16" stroke-width="3"/><circle cx="72" cy="16" r="6" fill="#ff9ccf" stroke="#2b1d16" stroke-width="3"/>',unicejo:'<path d="M20 38Q36 24 50 33Q64 24 80 38L80 45Q64 33 50 41Q36 33 20 45Z" fill="#120a05"/>',gafas:'<g stroke="#111" stroke-width="4" fill="#111"><rect x="12" y="34" width="32" height="20" rx="9"/><rect x="56" y="34" width="32" height="20" rx="9"/><path d="M44 42H56"/></g><path d="M18 39h9M62 39h9" stroke="#fff9" stroke-width="4" stroke-linecap="round"/>',gorra:'<path d="M10 36Q12-4 50-4Q88-4 90 36Z" fill="#3d8bff" stroke="#2b1d16" stroke-width="4"/><path d="M48 34Q82 26 108 38Q82 46 48 38Z" fill="#2a64c4" stroke="#2b1d16" stroke-width="4"/>',melena:'<path d="M8 52Q0-8 50-4Q100-8 92 52L98 100Q82 92 80 62Q80 16 50 16Q20 16 20 62Q18 92 2 100Z" fill="#6b3f1f" stroke="#2b1d16" stroke-width="4"/>',corona:'<path d="M20 16L28-14 42 4 50-18 58 4 72-14 80 16Z" fill="#ffd23f" stroke="#2b1d16" stroke-width="4" stroke-linejoin="round"/>'};
 const accName=(id,fn)=>(fn&&fn[id])||(ACC.find(a=>a[0]===id)||HOLD.find(a=>a[0]===id)||["",""])[1];
 const accSvg=id=>ACCSVG[id]?'<svg class="acc" viewBox="0 0 100 100" aria-hidden="true">'+ACCSVG[id]+'</svg>':"";
 const holdE=id=>(HOLD.find(a=>a[0]===id)||["","",""])[2];
 const DECK=[
- ["Hitler perdiendo al FIFA online contra un niño de 12 años","Un cura pillado en Grindr","Un cirujano borracho operando a corazón abierto","Darth Vader en una clase de zumba","Un vegano en una matanza del cerdo","Tu abuela descubriendo el porno","Stalin en el grupo de WhatsApp de padres del cole","Un astronauta con diarrea en plena misión","Jesucristo caminando sobre el agua y hundiéndose","Una monja en una despedida de soltero","Un mimo siendo atropellado","Kim Jong-un en una montaña rusa","Un preso al que se le cae el jabón en la ducha","Exhumar a Franco","Un influencer grabando un story en un funeral","Mussolini colgado boca abajo","Un torero recibiendo una cornada en directo","Pasar la ITV con un coche robado","Un sumo luchador en una cita de Tinder","Un concursante de OT desafinando en la final","Una abuela haciendo twerking","Un ladrón que se queda atascado en la chimenea","El Titanic chocando con el iceberg","Un dentista con Parkinson","Napoleón descubriendo que es bajito"],
- ["La Guerra Fría","El efecto mariposa","Un déjà vu","La inflación","El Muro de Berlín","La ley seca","El desembarco de Normandía","Un agujero negro","La eutanasia","La corrupción","Chernóbil","El Big Bang","Ponerle los cuernos a alguien","La monarquía","El karma","La taxidermia","La gentrificación","Hacer ghosting","Un hipocondríaco","El purgatorio","La bancarrota","Una huelga general","La anarquía","El Telón de Acero","Un golpe de Estado"],
- [["Búnker","refugio","subterráneo","guerra","Hitler"],["Guillotina","cabeza","cortar","Francia","revolución"],["Propaganda","anuncio","política","mentira","Goebbels"],["Kamikaze","Japón","avión","suicida","piloto"],["Inquisición","Iglesia","hereje","quemar","tortura"],["Viagra","pastilla","erección","pene","azul"],["Hipoteca","banco","casa","pagar","préstamo"],["Masón","secreto","logia","sociedad","escuadra"],["Monaguillo","iglesia","cura","misa","niño"],["Eurovisión","festival","canción","votos","Europa"],["Divorcio","matrimonio","separarse","abogado","casados"],["Autopsia","cadáver","forense","muerte","abrir"],["Dictadura","dictador","Franco","poder","democracia"],["Zepelín","dirigible","Hindenburg","volar","globo"],["Herpes","labio","enfermedad","calentura","beso"],["Funeral","muerto","entierro","ataúd","velatorio"],["Resaca","alcohol","cabeza","mañana","beber"],["Esclavitud","esclavo","cadenas","trabajar","libertad"],["Cleopatra","Egipto","reina","serpiente","Marco Antonio"],["Kebab","carne","pan","turco","salsa"],["Comunismo","Marx","Stalin","URSS","rojo"],["Vaticano","Papa","Roma","país","iglesia"],["Tanga","ropa interior","culo","bragas","hilo"],["Ataúd","caja","muerto","enterrar","madera"],["Cocaína","droga","nariz","blanco","esnifar"]],
- [["¿Qué rango militar llegó a tener Hitler en la Primera Guerra Mundial?","Cabo"],["¿Cómo se llamaba la perra pastor alemán de Hitler?","Blondi"],["¿Cómo se llamó la invasión alemana de la URSS en 1941?","Operación Barbarroja"],["¿Qué marca de moda alemana fabricó uniformes para el partido nazi?","Hugo Boss"],["¿Qué droga, llamada Pervitin, tomaban los soldados alemanes en la Segunda Guerra Mundial?","Metanfetamina"],["¿Qué Papa estuvo de joven en las Juventudes Hitlerianas?","Benedicto XVI"],["¿Cuánto duró la guerra más corta de la historia, entre Reino Unido y Zanzíbar?","Unos 38 minutos"],["¿Qué emperador romano quiso nombrar cónsul a su caballo?","Calígula"],["¿Cuál fue el primer país en dar el voto a las mujeres a nivel nacional?","Nueva Zelanda (1893)"],["¿Cuántos corazones tiene un pulpo?","Tres"],["¿De qué color es la sangre de un pulpo?","Azul"],["¿Qué país tiene más pirámides que Egipto?","Sudán"],["¿Cuál es la capital de Kazajistán?","Astaná"],["¿Dónde nació Freddie Mercury?","En Zanzíbar (hoy Tanzania)"],["¿Cuántos países hacen frontera con Alemania?","Nueve"],["¿Qué animal tiene huellas dactilares casi idénticas a las humanas?","El koala"],["Botánicamente, ¿cuál es una baya: el plátano o la fresa?","El plátano"],["¿Cuál es el hueso más pequeño del cuerpo humano?","El estribo (en el oído)"],["¿En qué planeta un día dura más que un año?","Venus"],["¿Quién fue el último zar de Rusia?","Nicolás II"],["¿En qué ciudad mataron al archiduque Francisco Fernando, chispa de la Primera Guerra Mundial?","Sarajevo"],["¿Qué cantante apareció muerta en la bañera de un hotel en 2012?","Whitney Houston"],["¿Cómo se llama el miedo a quedarse sin móvil?","Nomofobia"],["¿Cuántos años duró la dictadura de Franco (desde el final de la Guerra Civil)?","36 años (1939–1975)"],["¿Qué país europeo no tiene ejército pero sí guardia de un país extranjero (la Guardia Suiza)?","El Vaticano"],["¿Qué líder soviético se llevó la URSS a la tumba en 1953?","Stalin"],["¿Cuál es el único país del mundo con una bandera no rectangular?","Nepal"],["¿En qué año murió Hitler?","1945"],["¿Cómo se llamaba el dirigible alemán que ardió en 1937?","Hindenburg"],["¿Qué idioma tiene más hablantes nativos después del chino mandarín?","El español"]],
- ["Sandstorm (Darude)","Himno de la Champions League","Paquito el Chocolatero","El tono de Nokia","La Internacional","Intro de Juego de Tronos","Intro de Los Simpson","Never Gonna Give You Up","Barbie Girl","Lambada","Ievan Polkka","Cotton Eye Joe","Mr. Saxobeat","Dragostea Din Tei","Bella Ciao","Mambo No. 5","The Final Countdown","Seven Nation Army","Tetris (Korobéiniki)","Ghostbusters","Himno de la Unión Soviética","Cara al sol","Sonido de inicio de Windows XP","Intro de Pokémon","Música de La Pantera Rosa","Marcha Imperial (Star Wars)","Asereje","Saturday Night (Whigfield)"]];
+ ["Hitler perdiendo al FIFA online contra un niño de 12 años","Un cirujano borracho operando a corazón abierto","Darth Vader en una clase de zumba","Un vegano en una matanza del cerdo","Tu abuela descubriendo el porno","Stalin en el grupo de WhatsApp de padres del cole","Un astronauta con diarrea en plena misión","Jesucristo caminando sobre el agua y hundiéndose","Una monja en una despedida de soltero","Un mimo siendo atropellado","Exhumar a Franco","Un influencer grabando un story en un funeral","Mussolini colgado boca abajo","Pasar la ITV con un coche robado","Un sumo luchador en una cita de Tinder","Un concursante de OT desafinando en la final","Una abuela haciendo twerking","Un ladrón que se queda atascado en la chimenea","El Titanic chocando con el iceberg","Napoleón descubriendo que es bajito"],
+ ["La Guerra Fría","El efecto mariposa","La inflación","El Muro de Berlín","El desembarco de Normandía","La eutanasia","La corrupción","Chernóbil","El Big Bang","Ponerle los cuernos a alguien","El karma","La taxidermia","La gentrificación","Hacer ghosting","Un hipocondríaco","El purgatorio","La bancarrota","Una huelga general","La anarquía","El Telón de Acero"],
+ [["Guillotina","cabeza","cortar","Francia","revolución"],["Kamikaze","Japón","avión","suicida","piloto"],["Inquisición","Iglesia","hereje","quemar","tortura"],["Viagra","pastilla","erección","pene","azul"],["Hipoteca","banco","casa","pagar","préstamo"],["Masón","secreto","logia","sociedad","escuadra"],["Eurovisión","festival","canción","votos","Europa"],["Divorcio","matrimonio","separarse","abogado","casados"],["Autopsia","cadáver","forense","muerte","abrir"],["Dictadura","dictador","Franco","poder","democracia"],["Zepelín","dirigible","Hindenburg","volar","globo"],["Herpes","labio","enfermedad","calentura","beso"],["Funeral","muerto","entierro","ataúd","velatorio"],["Resaca","alcohol","cabeza","mañana","beber"],["Esclavitud","esclavo","cadenas","trabajar","libertad"],["Cleopatra","Egipto","reina","serpiente","Marco Antonio"],["Kebab","carne","pan","turco","salsa"],["Comunismo","Marx","Stalin","URSS","rojo"],["Vaticano","Papa","Roma","país","iglesia"],["Ataúd","caja","muerto","enterrar","madera"]],
+ [["¿Qué rango militar llegó a tener Hitler en la Primera Guerra Mundial?","Cabo"],["¿Cómo se llamó la invasión alemana de la URSS en 1941?","Operación Barbarroja"],["¿Qué marca de moda alemana fabricó uniformes para el partido nazi?","Hugo Boss"],["¿Qué droga, llamada Pervitin, tomaban los soldados alemanes en la Segunda Guerra Mundial?","Metanfetamina"],["¿Qué Papa estuvo de joven en las Juventudes Hitlerianas?","Benedicto XVI"],["¿Qué emperador romano quiso nombrar cónsul a su caballo?","Calígula"],["¿Cuál fue el primer país en dar el voto a las mujeres a nivel nacional?","Nueva Zelanda (1893)"],["¿Cuántos corazones tiene un pulpo?","Tres"],["¿De qué color es la sangre de un pulpo?","Azul"],["¿Dónde nació Freddie Mercury?","En Zanzíbar (hoy Tanzania)"],["¿Cuántos países hacen frontera con Alemania?","Nueve"],["¿Qué animal tiene huellas dactilares casi idénticas a las humanas?","El koala"],["Botánicamente, ¿cuál es una baya: el plátano o la fresa?","El plátano"],["¿Cuál es el hueso más pequeño del cuerpo humano?","El estribo (en el oído)"],["¿En qué planeta un día dura más que un año?","Venus"],["¿Quién fue el último zar de Rusia?","Nicolás II"],["¿En qué ciudad mataron al archiduque Francisco Fernando, chispa de la Primera Guerra Mundial?","Sarajevo"],["¿Qué cantante apareció muerta en la bañera de un hotel en 2012?","Whitney Houston"],["¿Cómo se llama el miedo a quedarse sin móvil?","Nomofobia"],["¿Cuántos años duró la dictadura de Franco (desde el final de la Guerra Civil)?","36 años (1939–1975)"],["¿Qué país europeo no tiene ejército pero sí guardia de un país extranjero (la Guardia Suiza)?","El Vaticano"],["¿Qué líder soviético se llevó la URSS a la tumba en 1953?","Stalin"],["¿Cuál es el único país del mundo con una bandera no rectangular?","Nepal"],["¿En qué año murió Hitler?","1945"],["¿Qué idioma tiene más hablantes nativos después del chino mandarín?","El español"]],
+ ["Sandstorm (Darude)","Himno de la Champions League","Paquito el Chocolatero","La Internacional","Intro de Juego de Tronos","Intro de Los Simpson","Never Gonna Give You Up","Barbie Girl","Lambada","Ievan Polkka","Cotton Eye Joe","Mr. Saxobeat","Dragostea Din Tei","Bella Ciao","Mambo No. 5","Seven Nation Army","Ghostbusters","Himno de la Unión Soviética","Cara al sol","Sonido de inicio de Windows XP","Intro de Pokémon","Asereje","Saturday Night (Whigfield)"]];
 DECK.push(["Pablo Escobar","Fidel Castro","Una orgía","La Última Cena","Mr. Bean","Gran Hermano","La Revolución francesa","Un exorcismo","Un tanatorio","Ryanair","Napoleón","Mercadona","El rey emérito cazando elefantes","Un trío","Leonardo DiCaprio","Elon Musk","Una despedida de soltero","Bin Laden","Corea del Norte","Las Vegas","La Mafia","Eva Braun","El Vaticano","Chernóbil","Stalin","Un club de swingers","Jack el Destripador","La Inquisición","Un casting porno","Drácula"]);
 
 const ICON=["🤚","✏️","🚫","❓","🎵","💬","🎲"];
@@ -340,16 +347,26 @@ function musSet(on){musOn=on;try{localStorage.setItem("mpjm-mus",on?"1":"0")}cat
  musG.gain.cancelScheduledValues(a.currentTime);musG.gain.linearRampToValueAtTime(on?musVol():0,a.currentTime+.5);if(on&&!musT)musT=setInterval(musTick,100);if(!on&&musT){setTimeout(()=>{if(!musOn){clearInterval(musT);musT=null}},600)}}
 const musVol=()=>S&&S.ph==="card"&&S.card&&S.card.go?.07:.16;
 let sndPrev=null;
-function sndDiff(){if(!sndPrev){sndPrev={n:0,t:S.t,fl:false,go:false,ph:S.ph,d:0,id:S.id};}
- const n=Object.keys(pl).length,c=S.card,d=S.teams.reduce((a,t)=>a+t.d.length,0),p=sndPrev;
- if(n>p.n)sfx("join");
- if(c&&c.fl&&!p.fl)sfx("flip");
- if(c&&c.go&&!p.go)sfx("go");
- if(S.ph==="win"&&p.ph!=="win")sfx("win");
- else if(d>p.d)sfx("quesito");
- else if(S.t!==p.t&&S.ph==="roll")setTimeout(()=>sfx("turn"),900);
- if(master&&musOn){const a=actx;musG.gain.setTargetAtTime(musVol(),a.currentTime,.3)}
- sndPrev={n,t:S.t,fl:!!(c&&c.fl),go:!!(c&&c.go),ph:S.ph,d,id:S.id}}
+SFX.land=()=>{noise(.12,{f:180,ft:"lowpass",v:.6});tone(90,.18,{type:"sine",v:.5})};
+SFX.zoom=()=>{noise(.6,{f:300,fto:3000,v:.25});tone(200,.5,{type:"sine",to:600,v:.12})};
+SFX.click=()=>tone(900,.04,{type:"triangle",v:.15});
+SFX.reveal=()=>{tone(392,.12,{type:"square",v:.2});tone(523,.12,{type:"square",v:.2,at:.12});tone(784,.3,{type:"square",v:.22,at:.24})};
+SFX.myturn=()=>{[784,988,1175].forEach((f,i)=>tone(f,.12,{type:"triangle",v:.3,at:i*.1}))};
+function sndDiff(X,mine){if(!X)return;const c=X.card,d=X.teams.reduce((a,t)=>a+t.d.length,0),n=(X.pl||[]).filter(q=>q[4]!==0).length,p=sndPrev;
+ if(p&&p.code===X.ver){
+  if(n>p.n&&X.ph==="lobby")sfx("join");
+  if(X.ph==="spin"&&p.ph!=="spin")rattle();
+  if(X.ph==="dir"&&p.ph==="spin")sfx("land");
+  if(X.ph==="card"&&p.ph!=="card")sfx("zoom");
+  if(c&&c.fl&&!p.fl)sfx("flip");
+  if(c&&c.go&&!p.go)sfx("go");
+  if(p.ph==="card"&&X.ph!=="card"&&X.ph!=="win"){if(d>p.d)sfx("quesito");else if(/Fallado/.test(X.msg||""))sfx("ko");else sfx("ok")}
+  if(X.ph==="win"&&p.ph!=="win")sfx("win");
+  if(X.ph==="move"&&p.ph==="move"&&X.teams[X.t].pos!==p.pos)sfx("step");
+  if(X.ph==="roll"&&(p.ph!=="roll"||X.t!==p.t)&&(X.t!==p.t||/Fallado/.test(X.msg||"")))setTimeout(()=>sfx(mine&&mine()?"myturn":"turn"),/Fallado/.test(X.msg||"")?1600:300);
+ }
+ if(master&&musOn&&!PHONE)musG.gain.setTargetAtTime(musVol(),actx.currentTime,.3);
+ sndPrev={code:X.ver,n,ph:X.ph,t:X.t,fl:!!(c&&c.fl),go:!!(c&&c.go),d,pos:X.teams[X.t]?.pos}}
 /* ---------- CONFETI ---------- */
 const fx=$("fx");let parts=[],fxOn=false;
 function confetti(n,cols){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;fx.style.display="block";const W=fx.width=document.documentElement.clientWidth,H2=fx.height=innerHeight;
@@ -364,32 +381,32 @@ let joinSeq=0,shufAnim=false,lastShuf=0,lobbyKey="",S,ink=[],last={},used=CATS.m
 function fresh(k=2){return{v:4,ph:"lobby",id:1,t:0,die:1,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:PAL[i],pos:START,d:[]})),card:null,msg:"",win:-1,fx:0}}
 function save(){try{localStorage.setItem("mpjm4",JSON.stringify(S))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem("mpjm4"));if(v&&v.teams&&v.v===4){if(["spin","move"].includes(v.ph)){v.ph="roll";v.id++}return v}}catch(e){}return fresh()}
-function pub(){if(!PHONE)try{sndDiff()}catch(e){}S.now=Date.now();S.ver=VER;S.fn=LORE?LORE.fn:null;S.pl=Object.entries(pl).sort((a,b)=>a[1].j-b[1].j).map(([k,p])=>[p.name,p.team,p.av,k,p.on?1:0]);const fo=S.pl.find(q=>q[4]);S.anf=fo?fo[3]:null;save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
+function pub(){S.now=Date.now();S.ver=VER;if(!PHONE)try{sndDiff(Object.assign({},S,{pl:Object.values(pl).map(p=>[0,0,0,0,p.on?1:0])}))}catch(e){}S.ver=VER;S.fn=LORE?LORE.fn:null;S.pl=Object.entries(pl).sort((a,b)=>a[1].j-b[1].j).map(([k,p])=>[p.name,p.team,p.av,k,p.on?1:0]);const fo=S.pl.find(q=>q[4]);S.anf=fo?fo[3]:null;save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 function drawCard(cat){const d=DECK[cat];if(used[cat].size>=d.length)used[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(used[cat].has(i));used[cat].add(i);return i}
 const players=team=>Object.values(pl).filter(p=>p.team===team);
 function doRoll(perf){
  if(S.ph!=="roll")return;
- S.die=1+Math.floor(Math.random()*6);S.perf=perf;next("spin");pub();rattle();
+ S.die=1+Math.floor(Math.random()*6);S.perf=perf;next("spin");pub();
  setTimeout(()=>{if(S.ph!=="spin")return;S.opts=moves(S.teams[S.t].pos,S.die);next("dir");pub()},1900);
 }
 function doMove(k){
  if(S.ph!=="dir"||!S.opts[k])return;const path=S.opts[k],tgt=path.at(-1);next("move");S.opts=[];pub();let j=0;
- clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=path[j++];sfx("step");pub();
+ clearInterval(animT);animT=setInterval(()=>{const tm=S.teams[S.t];tm.pos=path[j++];pub();
   if(j>=path.length){clearInterval(animT);setTimeout(()=>{if(sqCat(tgt)===6){S.msg="🎲 Casilla de dado: "+tm.n+" tira otra vez.";next("roll");pub()}else startCard(sqCat(tgt),S.perf)},350)}},360);
 }
 function startCard(cat,perf){next("card");ink=[];const ms=CATS[cat].t*1000,disc=isDisc(S.teams[S.t].pos)&&!S.teams[S.t].d.includes(cat);
  let x=null,alt=0;const mem=players(S.t);
  if(cat===3&&mem.length>=2&&Math.random()<.3){const P=PAREJA.concat(LORE?LORE.P:[]),nm=(pl[perf]||mem[0]).name;x=[P[Math.floor(Math.random()*P.length)].split("{X}").join(nm),"Que "+nm+" diga si es verdad","p"]}
  if(!x)x=drawLore(cat);if(!x&&cat===5){S.msg="🔒 Las cartas del grupo están bloqueadas: poned la contraseña en ⚙️. "+S.teams[S.t].n+" tira otra vez.";next("roll");pub();return}
- S.card={cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}S.msg="";pub()}
+ S.card={t0:Date.now(),cat,i:x?0:drawCard(cat),perf,dur:x&&x[2]==="p"?30000:ms,end:0,fl:false,go:false,disc};if(x){S.card.x=x;if(x[2]!=="p")S.card.lore=1}S.msg="";pub()}
 function startTimer(){if(!S.card||S.card.go)return;S.card.fl=true;S.card.go=true;S.card.end=Date.now()+S.card.dur;S.id++;pub()}
 function resolve(ok){
  if(S.ph!=="card")return;const tm=S.teams[S.t],c=S.card,was="Era: "+cardText(c)+". ";
  if(ok){
   if(c.disc){tm.d.push(c.cat);S.lw=[S.t,c.cat];confetti(160,[CATS[c.cat].c,tm.c,"#fff"]);if(tm.d.length>=CATS.length){next("win");S.win=S.t;S.card=null;pub();confetti(400,PAL);return}S.msg=was+"¡"+tm.n+" gana la sección "+CATS[c.cat].n+"! Vuelve a tirar."}
-  else{sfx("ok");S.msg=was+"¡Acertado! "+tm.n+" vuelve a tirar. (Los quesitos solo se ganan en las casillas grandes con ★)";confetti(60,[tm.c,"#fff"])}
- }else{sfx("ko");S.msg=was+"Fallado, "+insR()+". Turno de "+S.teams[(S.t+1)%S.teams.length].n+".";S.t=(S.t+1)%S.teams.length}
+  else{S.msg=was+"¡Acertado! "+tm.n+" vuelve a tirar. (Los quesitos solo se ganan en las casillas grandes con ★)";confetti(60,[tm.c,"#fff"])}
+ }else{S.msg=was+"Fallado, "+insR()+". Turno de "+S.teams[(S.t+1)%S.teams.length].n+".";S.t=(S.t+1)%S.teams.length}
  S.card=null;next("roll");pub();
 }
 function onAct(peer,p,a){
@@ -408,6 +425,10 @@ function buildBoard(){
   d.className="sq"+(t.disc?" dk":"");d.style.left=t.x+"%";d.style.top=t.y+"%";d.style.background=catCol(t.cat);
   d.title=catName(t.cat)+(t.disc?" (sección)":"");d.innerHTML='<span class="ic">'+ICON[t.cat]+'</span><b class="lb"></b>';d.id="sq"+i;b.appendChild(d)}
 }
+function camera(){const b=$("board"),tm=S.teams[S.t];let z=1,x=50,y=55;
+ if((S.ph==="move"||S.ph==="card")&&tm&&T[tm.pos]){z=S.ph==="card"?2.2:1.6;x=T[tm.pos].x;y=T[tm.pos].y}
+ b.style.transform="scale("+z+") translate("+(z>1?50-x:0)+"%,"+(z>1?(55-y)*.9:0)+"%) rotateX(26deg)";
+ S.teams.forEach((t,k)=>$("tok"+k)?.classList.toggle("spot",z>1&&k===S.t))}
 function placeTokens(){
  const b=$("board");
  S.teams.forEach((tm,k)=>{let t=$("tok"+k);if(!t){t=document.createElement("div");t.className="tok";t.id="tok"+k;t.innerHTML='<div class="pawn"><div class="hd"></div><div class="ax"></div><div class="bd"></div><span class="hold"></span></div>';b.appendChild(t)}
@@ -421,11 +442,12 @@ function placeTokens(){
 }
 function renderHost(){
  const C=$("stage"),tm=S.teams[S.t];const lob=S.ph==="lobby";$("lobby").classList.toggle("hidden",!lob);document.querySelector(".table").classList.toggle("hidden",lob);$("score").classList.toggle("hidden",lob);if(lob)renderLobby();else lobbyKey="";if(!["roll","spin","dir","move"].includes(S.ph))$("toast").textContent="";if(!["roll","dir"].includes(S.ph))$("ctl").innerHTML="";
- const key=S.ph+"|"+S.id+"|"+(S.ph==="lobby"?JSON.stringify(S.teams.map(t=>[t.n,t.c])):"")+"|"+(S.ph==="card"&&S.card.perf!=="host"?pl[S.card.perf]?.name:"");
+ const key=S.ph+"|"+S.id+"|"+(S.ph==="lobby"?JSON.stringify(S.teams.map(t=>[t.n,t.c])):"")+"|"+(S.ph==="card"&&S.card.perf!=="host"?pl[S.card.perf]?.name:"")+(S.ph==="card"&&!S.card.fl&&Date.now()-(S.card.t0||0)<1700?"|hold":"");
  if(key!==stageKey){stageKey=key;
  if(S.ph==="lobby"){
   C.innerHTML="";
- }else if(["roll","spin","dir","move"].includes(S.ph)){
+ }else if(S.ph==="move"){C.innerHTML="";
+ }else if(["roll","spin","dir"].includes(S.ph)){
   $("toast").textContent=S.msg||"";let h='<div class="turn">'+'<h2 style="color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke">Turno de<br><span style="color:'+tm.c+'">'+esc(tm.n)+'</span></h2>'+diceHTML(76);
   let ct="";
   if(S.ph==="roll")ct='<div class="small">Sin móvil:</div><button id="hroll" style="width:100%;margin-top:6px">🎲 Tirar desde aquí</button>';
@@ -434,6 +456,8 @@ function renderHost(){
   C.innerHTML=h+'</div>';
   setDice(C,S.die,S.ph==="spin");
   $("hroll")&&($("hroll").onclick=()=>doRoll("host"));$("ctl").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>doMove(+b.dataset.o));
+ }else if(S.ph==="card"&&!S.card.fl&&Date.now()-(S.card.t0||0)<1700){
+  C.innerHTML='<div class="focus">🎯 '+esc(tm.n)+', ¡os toca!</div>';setTimeout(()=>{if(S.ph==="card")renderHost()},1750-(Date.now()-(S.card.t0||0)));
  }else if(S.ph==="card"){
   const c=S.card,K=CATS[c.cat],who=c.perf==="host"?"Alguien":(pl[c.perf]?avOf(pl[c.perf])+" "+pl[c.perf].name:"Un jugador");
   let h='<div class="modal paper" style="--c:'+K.c+'">';
@@ -465,7 +489,7 @@ function renderTeams(){
   $("score").innerHTML=S.teams.map((t,k)=>'<div class="tchip'+(k===S.t&&S.ph!=="lobby"&&S.ph!=="win"?" on":"")+'" style="--c:'+t.c+'">'+pie(t.d,62,S.lw&&S.lw[0]===k?S.lw[1]:-1)+'<div><b style="color:var(--ink)"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+t.c+';border:2px solid var(--ink);margin-right:5px"></span>'+esc(t.n)+'</b><span class="avs2" title="'+esc(players(k).map(p=>p.name).join(", "))+'">'+(players(k).map(avOf).join("")||'<span class="small">nadie</span>')+'</span></div></div>').join("");
   $("ppl2").innerHTML=S.teams.map((t,k)=>'<b>'+esc(t.n)+':</b> '+(players(k).map(p=>avOf(p)+" "+esc(p.name)+(p.on?"":" 💤")).join(", ")||"nadie")).join("<br>");
  }
- placeTokens();
+ placeTokens();camera();
 }
 function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,600);x.lineWidth=7;x.lineCap=x.lineJoin="round";x.strokeStyle="#2b1d16";
  for(const st of ink){x.beginPath();st.forEach(([a,b],k)=>k?x.lineTo(a*800,b*600):x.moveTo(a*800,b*600));if(st.length===1)x.lineTo(st[0][0]*800+.5,st[0][1]*600);x.stroke()}}
@@ -486,7 +510,7 @@ function renderLobby(){
   +'<div><h2 class="sec2">Jugadores ('+ps.length+')</h2>'+(ps.length?'':'<p class="empty">Todavía no ha entrado nadie. El primero en entrar será el anfitrión 👑</p>')
   +(pool.length?'<div class="pgrid">'+pool.map(bub).join("")+'</div>':'<div style="height:14px"></div>')
   +'<div class="tcols">'+S.teams.map((t,k)=>'<div class="tcol" style="--c:'+t.c+'"><h3 style="display:flex;align-items:center;gap:10px">'+(t.fa||t.fh?'<span class="mh" style="--c:#fff">'+accSvg(t.fa)+'<span class="hold2">'+holdE(t.fh)+'</span></span>':'')+esc(t.n)+'</h3><div class="pgrid">'+ps.filter(q=>q[1]===k).map(bub).join("")+'</div></div>').join("")+'</div>'
-  +(S.lmsg?'<p class="msg" style="margin-top:16px">'+esc(S.lmsg)+'</p>':'')+(LORE?'':'<p class="msg" style="margin-top:16px">🔒 Las cartas del grupo están bloqueadas. Abrid ⚙️ (arriba) y poned la contraseña.</p>')
+  +(S.lmsg?'<p class="msg" style="margin-top:16px">'+esc(S.lmsg)+'</p>':'')+(LORE?'':'<p class="msg" style="margin-top:16px">🔒 No están cargadas las cartas del grupo. Abrid ⚙️ (arriba) para cargarlas.</p>')
   +(anf?'<p class="empty" style="margin-top:18px">👑 '+esc(anf[0])+' es el anfitrión: elige los equipos y empieza desde su móvil.</p>':'')+'</div>';
  if(window.QRCode)new QRCode($("qrbig"),{text:JOINU(),width:500,height:500});
  if(S.shuf&&S.shuf!==lastShuf){const first=!lastShuf&&false;lastShuf=S.shuf;if(!first)runShuffle(ps)}
@@ -613,7 +637,7 @@ function renderPhone(force){if(LEFT)return;
  $("rev")&&($("rev").onclick=()=>{revealQ=true;renderPhone(true)});
  if($("pdice"))setDice($("pdice"),H.die,H.ph==="spin");
  if($("flipb")){const id=H.id;if(flipping!==id){flipping=id;setTimeout(()=>{const b=$("flipb");if(!b||H.id!==id)return;b.disabled=false;b.classList.add("pri");b.textContent="Dar la vuelta";
-  b.onclick=()=>{$("fl").classList.add("on");b.disabled=true;setTimeout(()=>sendAct("fl"),900)}},3000)}}
+  b.onclick=()=>{$("fl").classList.add("on");sfx("reveal");b.disabled=true;setTimeout(()=>sendAct("fl"),900)}},3000)}}
  if($("pcv"))padInit($("pcv"));
  }
  if(["tnm"].includes(document.activeElement?.id))return;
@@ -632,7 +656,7 @@ function padInit(cv){const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0
  cv.onpointerup=cv.onpointercancel=()=>{down=false;flush()};
  clearInterval(padInit.t);padInit.t=setInterval(flush,60);
  $("clr").onclick=()=>{x.fillStyle="#fff";x.fillRect(0,0,800,600);buf=[];hc&&hc.open&&hc.send({t:"clr"})}}
-function tickPhone(){const t=$("ptmr");if(t&&H&&H.card&&H.card.go)t.textContent=Math.max(0,Math.ceil((H.card.end-H.now-(Date.now()-hostAt))/1000))}
+let pSec=-1;function tickPhone(){const t=$("ptmr");if(t&&H&&H.card&&H.card.go){const s2=Math.max(0,Math.ceil((H.card.end-H.now-(Date.now()-hostAt))/1000));if(s2!==pSec){if(s2<=5&&s2>0&&pSec>s2)sfx("tick");if(s2===0&&pSec>0)sfx("buzz");pSec=s2}}if(t&&H&&H.card&&H.card.go)t.textContent=Math.max(0,Math.ceil((H.card.end-H.now-(Date.now()-hostAt))/1000))}
 function phoneNet(){
  if(!window.Peer){$("pa").innerHTML="<h1>No se pudo cargar la conexión</h1>";return}
  const peer=new Peer();
@@ -643,7 +667,7 @@ function phoneNet(){
     if(n<2){location.replace(location.pathname+"?sala="+encodeURIComponent(SALA)+"&v="+(m.s.ver||"x")+"&r="+Date.now());return}
     $("pa").innerHTML='<div class="paper pane"><h1>Versión distinta</h1><p>La tele y tu móvil tienen versiones distintas del juego. Recargad las dos pantallas.</p></div>';return}
    try{sessionStorage.removeItem("mpjm-rl")}catch(e){}
-   const nh=m.s;{const mi=(nh.pl||[]).find(q=>q[3]===myPeer);if(mi&&mi[1]!==me.team){me.team=mi[1];saveMe()}}if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
+   const nh=m.s;try{sndDiff(nh,()=>nh.t===me.team)}catch(e){}{const mi=(nh.pl||[]).find(q=>q[3]===myPeer);if(mi&&mi[1]!==me.team){me.team=mi[1];saveMe()}}if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
    const busy=$("pcv")||$("fl");if(!(busy&&paKey.startsWith(H.ph+"|"+H.id+"|")))renderPhone()});
   hc.on("close",()=>{if(LEFT)return;net=false;H=null;renderPhone();setTimeout(go,2000)})};
  myPeer=me.id;peer.on("open",()=>go());setInterval(()=>{if(hc&&hc.open&&me.name)hc.send({t:"hb"})},5000);
@@ -651,7 +675,7 @@ function phoneNet(){
 }
 
 /* ============ ARRANQUE ============ */
-if(PHONE){$("phone").classList.remove("hidden");renderPhone();setInterval(tickPhone,500);phoneNet()}
+if(PHONE){addEventListener("pointerdown",e=>{ac();if(e.target.closest("button"))sfx("click")},true);$("phone").classList.remove("hidden");renderPhone();setInterval(tickPhone,500);phoneNet()}
 else{
  $("host").classList.remove("hidden");S=load();buildBoard();showCode();
  $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background="";reset();return}
@@ -665,7 +689,7 @@ else{
  $("hstart").onclick=()=>{if(S.ph==="lobby")startGame(true)};
  renderHost();setInterval(tickHost,250);setInterval(sweep,5000);hostNet();
  $("mus").textContent=musOn?"🎵":"🔇";$("mus").onclick=e=>{e.stopPropagation();musSet(!musOn)};
- const first=()=>{ac();if(musOn)musSet(true);removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true)};addEventListener("pointerdown",first,true);addEventListener("keydown",first,true);
+ $("sndon").onclick=()=>{};const first=()=>{ac();$("sndon").remove();if(musOn)musSet(true);removeEventListener("pointerdown",first,true);removeEventListener("keydown",first,true)};addEventListener("pointerdown",first,true);addEventListener("keydown",first,true);
 }
 }
 </script></body></html>
