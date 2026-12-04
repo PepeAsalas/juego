@@ -57,6 +57,25 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 .pop>summary::-webkit-details-marker{display:none}
 .pop[open]>summary{background:#ffd23f}
 .popc{position:absolute;right:0;top:calc(100% + 12px);z-index:40;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 8px 0 var(--ink),0 20px 40px #0006;width:max-content;max-width:280px}
+.lobby{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:28px;align-items:start;padding:18px 1%}
+@media(max-width:900px){.lobby{grid-template-columns:1fr}}
+.lq{padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;transform:rotate(-1deg)}
+.lq .qr img,.lq .qr canvas{width:min(260px,26vw)!important}
+.sec2{font-size:clamp(24px,2.6vw,40px);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke}
+.pgrid{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 22px;min-height:120px}
+.pb{display:flex;flex-direction:column;align-items:center;gap:4px;width:110px;animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
+.pb .face{width:84px;height:84px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:grid;place-items:center;font-size:48px;position:relative}
+.pb .face .cr{position:absolute;top:-22px;font-size:28px;transform:rotate(-12deg)}
+.pb b{background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:1px 10px;font-weight:900;font-size:15px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tcol{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+.tcol h3{background:var(--c);border-bottom:3px solid var(--ink);padding:8px 14px;font-size:22px}
+.tcol .pgrid{padding:12px;margin:0;min-height:130px;gap:10px}
+.tcol .pb{width:84px}.tcol .pb .face{width:62px;height:62px;font-size:34px}
+.empty{color:#fff;font-weight:900;font-size:18px;-webkit-text-stroke:4px var(--ink);paint-order:stroke}
+.shl{position:fixed;inset:0;z-index:60;background:#2b1d16aa;pointer-events:none}
+.shl .pb{position:fixed;left:0;top:0;animation:none;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.shl h2{position:absolute;left:50%;top:8%;transform:translateX(-50%) rotate(-2deg);font-size:clamp(30px,4vw,60px);color:#ffd23f;-webkit-text-stroke:8px var(--ink);paint-order:stroke}
 .ctl{position:absolute;right:1%;bottom:4%;z-index:12;padding:10px 12px;max-width:260px}
 .ctl:empty{display:none}
 .toast{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-1deg);z-index:12;max-width:min(640px,80%);text-align:center;font-weight:900;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;box-shadow:0 5px 0 var(--ink);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -167,8 +186,9 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
    <div id="score" class="score"></div>
    <div class="tools">
     <details class="pop" id="qrd"><summary>📱 Unirse</summary><div class="popc"><div class="qr" id="qr"></div><p class="small" style="margin:8px 0 0">Escanea para unirte o volver a entrar<br>Sala <b id="code"></b></p></div></details>
-    <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="reset" style="width:100%">Reiniciar partida</button></div></details>
+    <details class="pop"><summary>⚙️</summary><div class="popc"><p id="conn" class="small" style="margin:0 0 10px">Conectando…</p><div id="ppl2" class="small" style="margin-bottom:10px"></div><button id="hstart" style="width:100%;margin-bottom:8px">Empezar desde la tele</button><button id="reset" style="width:100%">Reiniciar partida</button></div></details>
    </div></div>
+  <div id="lobby" class="lobby hidden"></div>
   <div class="table"><div class="board" id="board"></div><div class="overlay" id="stage"></div><div id="ctl" class="ctl paper"></div><div id="toast" class="toast"></div></div>
 </div>
 
@@ -178,7 +198,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="9";
+const VER="11";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Con gestos. Ni una palabra, ni un sonido."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Se dibuja en el móvil y sale en la tele. Ni letras ni números."},
@@ -258,11 +278,11 @@ function fxLoop(){const x=fx.getContext("2d");x.clearRect(0,0,fx.width,fx.height
  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;x.clearRect(0,0,fx.width,fx.height);fx.style.display="none"}}
 
 /* ============ TELE ============ */
-let S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null,stageKey="";
+let joinSeq=0,shufAnim=false,lastShuf=0,lobbyKey="",S,ink=[],last={},used=CATS.map(()=>new Set()),animT=null,stageKey="";
 function fresh(k=2){return{v:4,ph:"lobby",id:1,t:0,die:1,teams:Array.from({length:k},(_,i)=>({n:"Equipo "+(i+1),c:PAL[i],pos:START,d:[]})),card:null,msg:"",win:-1,fx:0}}
 function save(){try{localStorage.setItem("mpjm4",JSON.stringify(S))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem("mpjm4"));if(v&&v.teams&&v.v===4){if(["spin","move"].includes(v.ph)){v.ph="roll";v.id++}return v}}catch(e){}return fresh()}
-function pub(){S.now=Date.now();S.ver=VER;S.pl=Object.values(pl).map(p=>[p.name,p.team,p.av]);save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
+function pub(){S.now=Date.now();S.ver=VER;S.pl=Object.entries(pl).sort((a,b)=>a[1].j-b[1].j).map(([k,p])=>[p.name,p.team,p.av,k]);S.anf=S.pl[0]?S.pl[0][3]:null;save();renderHost();for(const c of Object.values(conns))if(c.open)c.send({t:"s",s:S})}
 function next(ph){S.ph=ph;S.id++}
 function drawCard(cat){const d=DECK[cat];if(used[cat].size>=d.length)used[cat].clear();let i;do i=Math.floor(Math.random()*d.length);while(used[cat].has(i));used[cat].add(i);return i}
 const players=team=>Object.values(pl).filter(p=>p.team===team);
@@ -314,15 +334,11 @@ function placeTokens(){
  const tg=S.ph==="dir"&&S.opts?S.opts.map(p=>p.at(-1)):[];for(let i=0;i<N;i++){const k=tg.indexOf(i),e=$("sq"+i);e.classList.toggle("tg",k>=0);e.querySelector(".lb").textContent=k>=0?L[k]:""}
 }
 function renderHost(){
- const C=$("stage"),tm=S.teams[S.t];if(!["roll","spin","dir","move"].includes(S.ph))$("toast").textContent="";if(!["roll","dir"].includes(S.ph))$("ctl").innerHTML="";
+ const C=$("stage"),tm=S.teams[S.t];const lob=S.ph==="lobby";$("lobby").classList.toggle("hidden",!lob);document.querySelector(".table").classList.toggle("hidden",lob);$("score").classList.toggle("hidden",lob);if(lob)renderLobby();else lobbyKey="";if(!["roll","spin","dir","move"].includes(S.ph))$("toast").textContent="";if(!["roll","dir"].includes(S.ph))$("ctl").innerHTML="";
  const key=S.ph+"|"+S.id+"|"+(S.ph==="lobby"?JSON.stringify(S.teams.map(t=>[t.n,t.c])):"")+"|"+(S.ph==="card"&&S.card.perf!=="host"?pl[S.card.perf]?.name:"");
  if(key!==stageKey){stageKey=key;
  if(S.ph==="lobby"){
-  C.innerHTML='<div class="modal paper"><div class="row" style="gap:30px;align-items:center"><div><div class="qr qrbig" id="qrbig"></div><p class="small" style="margin:8px 0 0">Escanead con el móvil</p></div><div class="setup" style="text-align:left;max-width:320px"><h2 style="font-size:30px">Montad los equipos</h2><label>Número de equipos</label><div class="row" style="justify-content:flex-start">'+[2,3,4].map(k=>'<button data-k="'+k+'" class="'+(S.teams.length===k?"pri":"")+'" style="min-height:42px;padding:4px 16px">'+k+'</button>').join("")+'</div>'+S.teams.map((t,k)=>'<label><span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:'+t.c+';vertical-align:-2px"></span> Equipo '+(k+1)+'</label><input data-tn="'+k+'" value="'+esc(t.n)+'" maxlength="24">').join("")+'<p class="small" style="margin:10px 0">Cada uno elige su avatar, equipo y color desde el móvil.</p><button id="go" class="pri huge" style="min-height:60px">¡A jugar!</button></div></div></div>';
-  if(window.QRCode)new QRCode($("qrbig"),{text:JOINU(),width:400,height:400});
-  C.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,old=S.teams;S=fresh(k);S.teams.forEach((t,i)=>{if(old[i]){t.n=old[i].n;t.c=old[i].c}});pub()});
-  C.querySelectorAll("[data-tn]").forEach(i=>i.onchange=()=>{S.teams[+i.dataset.tn].n=i.value.trim()||"Equipo";pub()});
-  $("go").onclick=()=>{S.t=0;next("roll");S.msg="";pub();rattle()};
+  C.innerHTML="";
  }else if(["roll","spin","dir","move"].includes(S.ph)){
   $("toast").textContent=S.msg||"";let h='<div class="turn">'+'<h2 style="color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke">Turno de<br><span style="color:'+tm.c+'">'+esc(tm.n)+'</span></h2>'+diceHTML(76);
   let ct="";
@@ -368,8 +384,42 @@ function renderTeams(){
 function redrawInk(){const cv=$("hcv");if(!cv)return;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,800,600);x.lineWidth=7;x.lineCap=x.lineJoin="round";x.strokeStyle="#2b1d16";
  for(const st of ink){x.beginPath();st.forEach(([a,b],k)=>k?x.lineTo(a*800,b*600):x.moveTo(a*800,b*600));if(st.length===1)x.lineTo(st[0][0]*800+.5,st[0][1]*600);x.stroke()}}
 function tickHost(){const t=$("tmr");if(t&&S.card&&S.card.go){const s=Math.max(0,Math.ceil((S.card.end-Date.now())/1000));if(t.textContent!=String(s))t.textContent=s;t.classList.toggle("hot",s<=10)}}
+function setTeams(k){const old=S.teams;S.teams=Array.from({length:k},(_,i)=>old[i]||{n:"Equipo "+(i+1),c:PAL.find(c=>!old.some(t=>t.c===c))||PAL[i],pos:START,d:[]});for(const p of Object.values(pl))if(p.team!==null&&p.team>=k)p.team=null;S.lmsg="";pub()}
+function randTeams(){const ps=Object.keys(pl).sort(()=>Math.random()-.5),k=S.teams.length;ps.forEach((id,i)=>pl[id].team=i%k);S.shuf=(S.shuf||0)+1;S.lmsg="";pub();rattle()}
+function startGame(force){const ps=Object.values(pl);
+ for(const p of ps)if(p.team===null){const cnt=S.teams.map((t,k)=>ps.filter(q=>q.team===k).length);p.team=cnt.indexOf(Math.min(...cnt))}
+ if(ps.length){const keep=S.teams.map((t,k)=>k).filter(k=>ps.some(p=>p.team===k));if(keep.length<S.teams.length){S.teams=keep.map(k=>S.teams[k]);for(const p of ps)p.team=keep.indexOf(p.team)}}
+ S.t=0;S.msg="";S.lmsg="";next("roll");pub();rattle()}
+function renderLobby(){
+ if(shufAnim)return;
+ const ps=S.pl||[],k=JSON.stringify([ps,S.teams.map(t=>[t.n,t.c]),S.lmsg,S.shuf]);if(k===lobbyKey)return;lobbyKey=k;
+ const anf=ps[0];
+ const bub=(q,i)=>'<div class="pb" data-pp="'+esc(q[3])+'" style="animation-delay:'+(i*0.04)+'s"><div class="face">'+(q===anf?'<span class="cr">👑</span>':'')+avOf({av:q[2]})+'</div><b>'+esc(q[0])+'</b></div>';
+ const pool=ps.filter(q=>q[1]===null);
+ $("lobby").innerHTML='<div class="paper lq"><h2 style="font-size:30px">¡Entrad, '+insR()+'!</h2><div class="qr" id="qrbig"></div><div style="font-weight:900">Escanead el QR con el móvil<br><span class="small">Sala '+CODE+'</span></div></div>'
+  +'<div><h2 class="sec2">Jugadores ('+ps.length+')</h2>'+(ps.length?'':'<p class="empty">Todavía no ha entrado nadie. El primero en entrar será el anfitrión 👑</p>')
+  +(pool.length?'<div class="pgrid">'+pool.map(bub).join("")+'</div>':'<div style="height:14px"></div>')
+  +'<div class="tcols">'+S.teams.map((t,k)=>'<div class="tcol" style="--c:'+t.c+'"><h3>'+esc(t.n)+'</h3><div class="pgrid">'+ps.filter(q=>q[1]===k).map(bub).join("")+'</div></div>').join("")+'</div>'
+  +(S.lmsg?'<p class="msg" style="margin-top:16px">'+esc(S.lmsg)+'</p>':'')
+  +(anf?'<p class="empty" style="margin-top:18px">👑 '+esc(anf[0])+' es el anfitrión: elige los equipos y empieza desde su móvil.</p>':'')+'</div>';
+ if(window.QRCode)new QRCode($("qrbig"),{text:JOINU(),width:500,height:500});
+ if(S.shuf&&S.shuf!==lastShuf){const first=!lastShuf&&false;lastShuf=S.shuf;if(!first)runShuffle(ps)}
+}
+function runShuffle(ps){
+ if(!ps.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ shufAnim=true;const L2=document.createElement("div");L2.className="shl";L2.innerHTML='<h2>Haciendo equipos…</h2>';document.body.appendChild(L2);
+ const cards=ps.map(q=>{const d=document.createElement("div");d.className="pb";d.innerHTML='<div class="face">'+avOf({av:q[2]})+'</div><b>'+esc(q[0])+'</b>';L2.appendChild(d);return d});
+ document.querySelectorAll('#lobby .pb').forEach(e=>e.style.visibility="hidden");
+ const t0=performance.now(),D=2600,cx=innerWidth/2-55,cy=innerHeight/2-60,R0=Math.min(innerWidth,innerHeight)*.3;let ang=0,lt=t0;
+ (function spin(now){const t=(now-t0)/D,sp=t<.5?4+t*20:Math.max(1,14*(1-t)*2);ang+=sp*(now-lt)/1000;lt=now;
+  cards.forEach((c,i)=>{const a=ang+i*2*Math.PI/cards.length,r=R0*(0.75+0.25*Math.sin(now/300+i));c.style.transform="translate("+(cx+r*Math.cos(a))+"px,"+(cy+r*Math.sin(a)*.6)+"px) rotate("+(Math.sin(now/120+i)*14)+"deg)"});
+  if(t<1)requestAnimationFrame(spin);else land()})(t0);
+ function land(){cards.forEach((c,i)=>setTimeout(()=>{const tg=document.querySelector('#lobby .pb[data-pp="'+CSS.escape(ps[i][3])+'"]');if(!tg)return;const r=tg.getBoundingClientRect();
+  c.style.transform="translate("+(r.left+(r.width-110)/2)+"px,"+r.top+"px) scale("+(r.width/110)+")";rattle()},i*160));
+  setTimeout(()=>{L2.remove();document.querySelectorAll('#lobby .pb').forEach(e=>e.style.visibility="");shufAnim=false;confetti(120,PAL)},cards.length*160+900)}
+}
 function reset(){clearInterval(animT);const old=S.teams;S=fresh(old.length);S.teams.forEach((t,i)=>{t.n=old[i].n;t.c=old[i].c});stageKey="";pub()}
-function showCode(){$("code").textContent=CODE;$("qr").innerHTML="";if(window.QRCode)new QRCode($("qr"),{text:JOINU(),width:300,height:300});if(S.ph==="lobby"){stageKey="";renderHost()}}
+function showCode(){lobbyKey="";$("code").textContent=CODE;$("qr").innerHTML="";if(window.QRCode)new QRCode($("qr"),{text:JOINU(),width:300,height:300});if(S.ph==="lobby"){stageKey="";renderHost()}}
 function hostNet(){
  if(!window.Peer){$("conn").textContent="Sin conexión: modo una sola pantalla";return}
  const peer=new Peer("mpjm-"+CODE);
@@ -377,7 +427,12 @@ function hostNet(){
  peer.on("connection",c=>{conns[c.peer]=c;
   c.on("open",()=>{S.now=Date.now();S.ver=VER;c.send({t:"s",s:S})});
   c.on("data",m=>{if(!m||typeof m!=="object")return;
-   if(m.t==="hi"){const tm=+m.team;pl[c.peer]={name:String(m.name||"?").slice(0,20),av:AV.includes(m.av)?m.av:"",team:Number.isInteger(tm)&&tm>=0&&tm<S.teams.length?tm:null};pub();return}
+   if(m.t==="hi"){const tm=m.team===null?null:+m.team,old=pl[c.peer];pl[c.peer]={j:old?old.j:++joinSeq,name:String(m.name||"?").slice(0,20),av:AV.includes(m.av)?m.av:"",team:Number.isInteger(tm)&&tm>=0&&tm<S.teams.length?tm:(old?old.team:null)};pub();return}
+   if(m.t==="jt"&&pl[c.peer]){const tm=+m.team;if(Number.isInteger(tm)&&tm>=0&&tm<S.teams.length){pl[c.peer].team=tm;pub()}return}
+   if(S.anf===c.peer&&S.ph==="lobby"){
+    if(m.t==="nt"){const k=+m.k;if(k>=2&&k<=4)setTeams(k);return}
+    if(m.t==="rand"){randTeams();return}
+    if(m.t==="start"){startGame(false);return}}
    const p=pl[c.peer];if(!p)return;
    if(m.t==="tn"&&p.team!==null){const n=String(m.name||"").trim().slice(0,24);if(n){S.teams[p.team].n=n;stageKey="";pub()}return}
    if(m.t==="tc"&&p.team!==null){const col=PAL[+m.c];if(col&&!S.teams.some((t,k)=>k!==p.team&&t.c===col)){S.teams[p.team].c=col;stageKey="";pub()}return}
@@ -401,11 +456,11 @@ function teamList(){
  const ppl=H.pl||[];
  return H.teams.map((t,k)=>'<button class="tcard'+(me.team===k?" mine":"")+'" data-t="'+k+'" style="--c:'+t.c+'"><span class="go">'+(me.team===k?"Tu equipo":"Unirme")+'</span><h3>'+esc(t.n)+'</h3>'+(H.ph!=="lobby"?'<div style="margin:6px 0">'+pie(t.d,56,-1)+'</div>':"")+'<div class="ppl">'+(ppl.filter(q=>q[1]===k).map(q=>avOf({av:q[2]})+" "+esc(q[0])).join(" · ")||"Nadie todavía")+'</div></button>').join("");
 }
-function bindTeams(root){root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{me.team=+b.dataset.t;saveMe();hello();renderPhone(true)})}
+function bindTeams(root){root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{me.team=+b.dataset.t;saveMe();hc&&hc.open&&hc.send({t:"jt",team:me.team});renderPhone(true)})}
 function renderPhone(force){
  const A=$("pa"),Ls=$("pl");
  if(!net||!H){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker("¡Hola, "+insK(3)+"!","")+'<div class="paper pane"><h1>'+(net?"Esperando a la tele…":"Conectando con la sala "+esc(SALA)+"…")+'</h1><p class="small" style="margin:0">Si tarda mucho, prueba con datos móviles en vez de wifi o vuelve a escanear el QR.</p></div></div>';Ls.innerHTML="";paKey="";return}
- const setup=!me.name||editName?"name":!me.av||editAv?"av":(me.team===null||me.team>=H.teams.length)?"team":"";
+ const setup=!me.name||editName?"name":!me.av||editAv?"av":(H.ph!=="lobby"&&(me.team===null||me.team>=H.teams.length))?"team":"";
  if(setup){Ls.innerHTML="";const k="setup|"+setup+"|"+JSON.stringify(H.pl)+"|"+JSON.stringify(H.teams.map(t=>[t.n,t.c]));if(!force&&k===paKey)return;paKey=k;
   if(setup==="name"){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker("¡Eh, "+insK(1)+"!","")+'<div class="paper pane"><h1>¿Cómo te llamas?</h1><input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off" value="'+esc(me.name)+'"><button id="nx" class="huge pri">Siguiente</button></div></div>';
    const go=()=>{const v=$("nm").value.trim();if(!v){$("nm").focus();return}me.name=v;editName=false;saveMe();hello();renderPhone(true)};
@@ -413,6 +468,20 @@ function renderPhone(force){
   if(setup==="av"){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(esc(me.name)+", "+insK(2),"elige tu careto")+'<div class="paper pane"><h1>Elige avatar</h1><div class="avs">'+AV.map(a=>'<button data-a="'+a+'" class="'+(me.av===a?"sel":"")+'">'+a+'</button>').join("")+'</div></div></div>';
    A.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{me.av=b.dataset.a;editAv=false;saveMe();hello();renderPhone(true)});return}
   A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(me.av+" "+esc(me.name),"elige equipo, "+insK(4))+'<div class="paper pane"><h1>¿Con quién vas?</h1><p class="small" style="margin:0">Toca un equipo para unirte. Puedes cambiarte luego.</p>'+teamList()+'</div></div>';bindTeams(A);return}
+ if(H.ph==="lobby"){const isA=H.anf===myPeer,anf=(H.pl||[])[0],myT=me.team!==null&&H.teams[me.team];
+  const k=["lobby",JSON.stringify(H.pl),JSON.stringify(H.teams.map(t=>[t.n,t.c])),H.anf,H.lmsg,me.name,me.av,myPeer].join("|");if(!force&&k===paKey)return;paKey=k;
+  if(["tnm"].includes(document.activeElement?.id))return;
+  let h='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(isA?"👑 Mandas tú, "+insK(7):"¡Dentro, "+insK(5)+"!",isA?"eres el anfitrión":"")
+   +'<div class="paper pane" style="flex-direction:row;align-items:center;gap:14px"><div class="pb" style="width:auto;animation:none"><div class="face">'+me.av+'</div></div><div><h1 style="font-size:26px">'+esc(me.name)+'</h1><div style="font-weight:900">'+(myT?'Equipo: <span class="cat" style="background:'+myT.c+';padding:0 10px">'+esc(myT.n)+'</span>':'Sin equipo todavía')+'</div></div></div>';
+  if(isA)h+='<div class="paper pane"><h1 style="font-size:24px">👑 Monta la partida</h1><b>¿Cuántos equipos?</b><div class="row" style="justify-content:flex-start">'+[2,3,4].map(n=>'<button data-nt="'+n+'" class="'+(H.teams.length===n?"pri":"")+'" style="min-width:64px">'+n+'</button>').join("")+'</div><button id="rnd" class="huge" style="min-height:70px">🎲 Equipos al azar</button><p class="small" style="margin:0">O que cada uno toque su equipo aquí abajo.</p>'+(H.lmsg?'<div class="msg">'+esc(H.lmsg)+'</div>':'')+'<button id="stg" class="huge pri">¡Empezar partida!</button></div>';
+  else h+='<div class="paper pane"><h1 style="font-size:22px">Esperando a '+(anf?"👑 "+esc(anf[0]):"el anfitrión")+'</h1><p style="margin:0;font-weight:800">Elegirá los equipos y empezará la partida. Puedes tocar un equipo abajo para unirte.</p></div>';
+  $("pa").innerHTML=h+'</div>';
+  $("pa").querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send({t:"nt",k:+b.dataset.nt}));
+  $("rnd")&&($("rnd").onclick=()=>hc&&hc.open&&hc.send({t:"rand"}));$("stg")&&($("stg").onclick=()=>hc&&hc.open&&hc.send({t:"start"}));
+  Ls.innerHTML='<div style="display:flex;flex-direction:column;gap:12px;margin-top:22px"><div class="sec"><h2>Equipos</h2></div>'+teamList()+(myT?'<div class="paper pane"><b>Tu equipo</b><div class="sw">'+PAL.map((col,i)=>{const taken=H.teams.some((t,k)=>k!==me.team&&t.c===col);return'<button data-c="'+i+'" class="'+(myT.c===col?"sel":"")+'" style="--c:'+col+'" '+(taken?"disabled":"")+' aria-label="Color '+(i+1)+'"></button>'}).join("")+'</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="tnm" maxlength="24" placeholder="Renombrar equipo"><button id="tnb">OK</button></div></div>':'')+'<div class="row" style="justify-content:stretch;flex-wrap:nowrap"><button id="cn" style="flex:1">Cambiar nombre</button><button id="ca" style="flex:1">Cambiar avatar</button></div></div>';
+  bindTeams(Ls);Ls.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>hc&&hc.open&&hc.send({t:"tc",c:+b.dataset.c}));
+  $("tnb")&&($("tnb").onclick=()=>{const n=$("tnm").value.trim();if(n&&hc&&hc.open){hc.send({t:"tn",name:n});$("tnm").value=""}});
+  $("cn").onclick=()=>{editName=true;renderPhone(true)};$("ca").onclick=()=>{editAv=true;renderPhone(true)};return}
  const tm=H.teams[H.t],mine=H.t===me.team,my=H.teams[me.team],c=H.card;
  const k=[H.ph,H.id,me.team,me.name,me.av,myPeer,my.n,my.c,tm.n,revealQ].join("|");
  if(force||k!==paKey){paKey=k;
@@ -477,7 +546,7 @@ function phoneNet(){
     if(n<2){location.replace(location.pathname+"?sala="+encodeURIComponent(SALA)+"&v="+(m.s.ver||"x")+"&r="+Date.now());return}
     $("pa").innerHTML='<div class="paper pane"><h1>Versión distinta</h1><p>La tele y tu móvil tienen versiones distintas del juego. Recargad las dos pantallas.</p></div>';return}
    try{sessionStorage.removeItem("mpjm-rl")}catch(e){}
-   const nh=m.s;if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
+   const nh=m.s;{const mi=(nh.pl||[]).find(q=>q[3]===myPeer);if(mi&&mi[1]!==me.team){me.team=mi[1];saveMe()}}if(!H||nh.id!==H.id)revealQ=false;H=nh;hostAt=Date.now();
    const busy=$("pcv")||$("fl");if(!(busy&&paKey.startsWith(H.ph+"|"+H.id+"|")))renderPhone()});
   hc.on("close",()=>{net=false;H=null;renderPhone();setTimeout(go,2000)})};
  peer.on("open",id=>{myPeer=id;go()});
@@ -490,6 +559,7 @@ else{
  $("host").classList.remove("hidden");S=load();buildBoard();showCode();
  $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background="";reset();return}
   b.dataset.c=1;b.textContent="¿Seguro? Pulsa otra vez";b.style.background="#ff4d6d";setTimeout(()=>{delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background=""},4000)};
+ $("hstart").onclick=()=>{if(S.ph==="lobby")startGame(true)};
  renderHost();setInterval(tickHost,250);hostNet();
 }
 }
