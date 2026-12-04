@@ -125,6 +125,15 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 .tok.spot::after{content:"";position:absolute;left:-90%;top:0;margin-top:-90%;width:180%;aspect-ratio:1;border:4px dashed #fff;border-radius:50%;animation:spin 6s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .focus{position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#ffd23f;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:8px 22px;font-family:"Titan One";font-size:clamp(20px,2.4vw,34px);white-space:nowrap;animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
+.sav{display:inline-block;width:1.4em;height:1.4em;vertical-align:middle;border-radius:50%;overflow:hidden;line-height:1.4em;text-align:center}
+.avs.ph button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;height:auto}.avs.ph .avp{width:80px;height:96px}.avs.ph small{font-size:13px;font-weight:900}.avs.ph button:disabled{opacity:.35}
+.pb .face{overflow:hidden}
+.avp{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 2px #0006)}
+.face:has(.avp){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+.pb .face:has(.avp){height:118px;width:96px}.pb .face .avp{transform:none}.pb b{position:relative;z-index:2}.tcol .pb .face:has(.avp){height:80px;width:64px}
+.pawn .hd:has(.avp){background:none;border:0;border-radius:0;aspect-ratio:3/4;width:170%;margin-left:-35%;margin-bottom:-12%}
+.pawn .hd .avp{filter:drop-shadow(0 4px 0 #0005)}
+.pawn .hd .avp,.mh .avp{position:absolute;inset:0}
 .pawn .bd{width:120%;margin:-18% -10% 0;height:clamp(10px,1.4vw,22px);border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:var(--c);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10}
 .overlay>*{pointer-events:auto}
@@ -220,7 +229,7 @@ input{font:inherit;font-size:18px;font-weight:800;padding:12px 14px;border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const VER="19";
+const VER="20";
 const CATS=[
  {n:"Mímica",c:"#ff8a1f",t:60,help:"Quien tiene la carta lo representa solo con gestos: ni hablar, ni sonidos, ni señalar cosas de la sala. Su equipo tiene 60 segundos para adivinarlo."},
  {n:"Dibujo",c:"#3d8bff",t:60,help:"Quien tiene la carta lo dibuja en su móvil y el dibujo sale en la tele. Nada de letras ni números. Su equipo tiene 60 segundos para adivinarlo."},
@@ -284,9 +293,11 @@ function normLore(o){if(!o||typeof o!=="object")return null;const str=v=>typeof 
  const L=LK.map((k,i)=>(Array.isArray(o[k])?o[k]:[]).filter(v=>i===2?Array.isArray(v)&&v.length>1&&v.every(str):i===3?Array.isArray(v)&&v.length===2&&v.every(str):str(v)));
  L[4]=[];L[5]=[];for(const q of Array.isArray(o.quien)?o.quien:[])if(Array.isArray(q)&&str(q[0]))L[5].push(["«"+q[0]+"»",q[1]===true?"✅ REAL"+(str(q[2])?" — lo dijo "+q[2]:""):"❌ INVENTADO","q"]);
  const P=(Array.isArray(o.pareja)?o.pareja:[]).filter(v=>str(v)&&v.includes("{X}"));
+ const ph={};for(const q of Array.isArray(o.fotos)?o.fotos:[])if(q&&/^[a-z]{2,12}$/.test(q.id)&&typeof q.src==="string"&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(q.src)&&q.src.length<300000)ph["@"+q.id]={n:str(q.n)?q.n.slice(0,20):q.id,src:q.src};
  const fn={};if(o.fichas&&typeof o.fichas==="object")for(const[k,v]of Object.entries(o.fichas))if(str(v)&&(ACCSVG[k]||HOLD.some(h=>h[0]===k&&k)))fn[k]=v.slice(0,40);
- const n=L.reduce((a,l)=>a+l.length,0);return n+P.length?{L,P,fn,n:n+P.length,name:str(o.nombre)?o.nombre:"Cartas del grupo"}:null}
+ const n=L.reduce((a,l)=>a+l.length,0);return n+P.length?{L,P,fn,ph,n:n+P.length,name:str(o.nombre)?o.nombre:"Cartas del grupo"}:null}
 let LORE=null;try{LORE=normLore(JSON.parse(localStorage.getItem("mpjm-lore")))}catch(e){}
+function setPhotos(){PHOTOS=LORE?LORE.ph:{};if(typeof conns!=="undefined")for(const c of Object.values(conns))if(c.open)c.send({t:"ph",p:PHOTOS})}
 const usedL=[0,1,2,3,4,5].map(()=>new Set());
 async function unlock(pw){const r=await fetch("grupo.enc?"+VER,{cache:"no-store"});if(!r.ok)throw new Error("no file");const e=await r.json(),b=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.trim().toLowerCase()),"PBKDF2",false,["deriveKey"]);
@@ -300,7 +311,9 @@ function pie(d,sz,nw){const r=46,c=50;let h='<svg class="pie" width="'+sz+'" hei
   h+='<path class="w'+(on&&nw===k?" new":"")+'" d="M50 50L'+(c+r*Math.cos(a0)).toFixed(2)+' '+(c+r*Math.sin(a0)).toFixed(2)+'A'+r+' '+r+' 0 0 1 '+(c+r*Math.cos(a1)).toFixed(2)+' '+(c+r*Math.sin(a1)).toFixed(2)+'Z" fill="'+(on?CATS[k].c:"#f3e3c6")+'" stroke="#2b1d16" stroke-width="'+(on?3:1.5)+'"'+(on?'':' stroke-dasharray="3 3"')+'/>'}
  return h+'<circle cx="50" cy="50" r="9" fill="#fbf3e4" stroke="#2b1d16" stroke-width="3"/></svg>'}
 function discsHTML(d){return'<div class="discs">'+CATS.map((K,ci)=>d.includes(ci)?'<span class="disc on" style="background:'+K.c+'" title="'+K.n+'">'+ICON[ci]+'</span>':'<span class="disc" title="'+K.n+'"></span>').join("")+'</div>'}
-const avOf=p=>AV.includes(p&&p.av)?p.av:"🙂";
+let PHOTOS={};const okAv=a=>AV.includes(a)||!!PHOTOS[a];
+const avOf=p=>AV.includes(p&&p.av)?p.av:PHOTOS[p&&p.av]?"":"🙂";
+const avH=a=>PHOTOS[a]?'<img class="avp" src="'+PHOTOS[a].src+'" alt="'+esc(PHOTOS[a].n)+'">':esc(AV.includes(a)?a:"🙂");
 
 /* ---------- DADO 3D ---------- */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -438,7 +451,7 @@ function placeTokens(){
  const b=$("board");
  S.teams.forEach((tm,k)=>{let t=$("tok"+k);if(!t){t=document.createElement("div");t.className="tok";t.id="tok"+k;t.innerHTML='<div class="pawn"><div class="hd"></div><div class="ax"></div><div class="bd"></div><span class="hold"></span></div>';b.appendChild(t)}
   const ak=(tm.fa||"")+"|"+(tm.fh||"");if(t.dataset.ak!==ak){t.dataset.ak=ak;t.querySelector(".ax").innerHTML=accSvg(tm.fa);t.querySelector(".hold").textContent=holdE(tm.fh)}
-  const mem=players(k);t.style.setProperty("--c",tm.c);t.querySelector(".hd").textContent=mem.length?avOf(mem[0]):String(k+1);
+  const mem=players(k);t.style.setProperty("--c",tm.c);{const hv=mem.length?avH(mem[0].av):String(k+1);if(t.dataset.hv!==hv){t.dataset.hv=hv;t.querySelector(".hd").innerHTML=hv}}
   const{x,y}=T[tm.pos],ox=[-1.1,1.1,-1.1,1.1][k],oy=[-.6,-.6,1.6,1.6][k];
   if(t.dataset.p&&t.dataset.p!=String(tm.pos)){t.classList.remove("hop");void t.offsetWidth;t.classList.add("hop")}t.dataset.p=tm.pos;
   t.style.left=(x+ox)+"%";t.style.top=(y+oy)+"%";t.style.zIndex=5+Math.round(y)});
@@ -491,8 +504,8 @@ let scoreKey="";
 function renderTeams(){
  const k=JSON.stringify([S.teams.map(t=>[t.n,t.c,t.d]),S.t,S.ph==="lobby"||S.ph==="win",S.pl,S.lw]);
  if(k!==scoreKey){scoreKey=k;
-  $("score").innerHTML=S.teams.map((t,k)=>'<div class="tchip'+(k===S.t&&S.ph!=="lobby"&&S.ph!=="win"?" on":"")+'" style="--c:'+t.c+'">'+pie(t.d,62,S.lw&&S.lw[0]===k?S.lw[1]:-1)+'<div><b style="color:var(--ink)"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+t.c+';border:2px solid var(--ink);margin-right:5px"></span>'+esc(t.n)+'</b><span class="avs2" title="'+esc(players(k).map(p=>p.name).join(", "))+'">'+(players(k).map(avOf).join("")||'<span class="small">nadie</span>')+'</span></div></div>').join("");
-  $("ppl2").innerHTML=S.teams.map((t,k)=>'<b>'+esc(t.n)+':</b> '+(players(k).map(p=>avOf(p)+" "+esc(p.name)+(p.on?"":" 💤")).join(", ")||"nadie")).join("<br>");
+  $("score").innerHTML=S.teams.map((t,k)=>'<div class="tchip'+(k===S.t&&S.ph!=="lobby"&&S.ph!=="win"?" on":"")+'" style="--c:'+t.c+'">'+pie(t.d,62,S.lw&&S.lw[0]===k?S.lw[1]:-1)+'<div><b style="color:var(--ink)"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+t.c+';border:2px solid var(--ink);margin-right:5px"></span>'+esc(t.n)+'</b><span class="avs2" title="'+esc(players(k).map(p=>p.name).join(", "))+'">'+(players(k).map(p=>'<span class="sav">'+avH(p.av)+'</span>').join("")||'<span class="small">nadie</span>')+'</span></div></div>').join("");
+  $("ppl2").innerHTML=S.teams.map((t,k)=>'<b>'+esc(t.n)+':</b> '+(players(k).map(p=>(PHOTOS[p.av]?"":avOf(p))+" "+esc(p.name)+(p.on?"":" 💤")).join(", ")||"nadie")).join("<br>");
  }
  placeTokens();camera();
 }
@@ -509,7 +522,7 @@ function renderLobby(){
  if(shufAnim)return;
  const ps=(S.pl||[]).filter(q=>q[4]),k=JSON.stringify([ps,S.teams.map(t=>[t.n,t.c,t.fa,t.fh]),S.lmsg,S.shuf]);if(k===lobbyKey)return;lobbyKey=k;
  const anf=ps.find(q=>q[3]===S.anf);
- const bub=(q,i)=>'<div class="pb" data-pp="'+esc(q[3])+'" style="animation-delay:'+(i*0.04)+'s"><div class="face">'+(q===anf?'<span class="cr">👑</span>':'')+avOf({av:q[2]})+'</div><b>'+esc(q[0])+'</b></div>';
+ const bub=(q,i)=>'<div class="pb" data-pp="'+esc(q[3])+'" style="animation-delay:'+(i*0.04)+'s"><div class="face">'+(q===anf?'<span class="cr">👑</span>':'')+avH(q[2])+'</div><b>'+esc(q[0])+'</b></div>';
  const pool=ps.filter(q=>q[1]===null);
  $("lobby").innerHTML='<div class="paper lq"><h2 style="font-size:30px">¡Entrad, '+insR()+'!</h2><div class="qr" id="qrbig"></div><div style="font-weight:900">Escanead el QR con el móvil<br><span class="small">Sala '+CODE+'</span></div></div>'
   +'<div><h2 class="sec2">Jugadores ('+ps.length+')</h2>'+(ps.length?'':'<p class="empty">Todavía no ha entrado nadie. El primero en entrar será el anfitrión 👑</p>')
@@ -523,7 +536,7 @@ function renderLobby(){
 function runShuffle(ps){
  if(!ps.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  shufAnim=true;const L2=document.createElement("div");L2.className="shl";L2.innerHTML='<h2>Haciendo equipos…</h2>';document.body.appendChild(L2);
- const cards=ps.map(q=>{const d=document.createElement("div");d.className="pb";d.innerHTML='<div class="face">'+avOf({av:q[2]})+'</div><b>'+esc(q[0])+'</b>';L2.appendChild(d);return d});
+ const cards=ps.map(q=>{const d=document.createElement("div");d.className="pb";d.innerHTML='<div class="face">'+avH(q[2])+'</div><b>'+esc(q[0])+'</b>';L2.appendChild(d);return d});
  document.querySelectorAll('#lobby .pb').forEach(e=>e.style.visibility="hidden");
  const t0=performance.now(),D=2600,cx=innerWidth/2-55,cy=innerHeight/2-60,R0=Math.min(innerWidth,innerHeight)*.3;let ang=0,lt=t0;
  (function spin(now){const t=(now-t0)/D,sp=t<.5?4+t*20:Math.max(1,14*(1-t)*2);ang+=sp*(now-lt)/1000;lt=now;
@@ -542,10 +555,10 @@ function hostNet(){
  const peer=new Peer("mpjm-"+CODE);
  peer.on("open",()=>{$("conn").textContent="● Sala "+CODE+" abierta";net=true});
  peer.on("connection",c=>{conns[c.peer]=c;const me_=()=>cp[c.peer];
-  c.on("open",()=>{S.now=Date.now();S.ver=VER;c.send({t:"s",s:S})});
+  c.on("open",()=>{S.now=Date.now();S.ver=VER;c.send({t:"ph",p:PHOTOS});c.send({t:"s",s:S})});
   c.on("data",m=>{if(!m||typeof m!=="object")return;
    if(m.t==="hi"){const id=typeof m.id==="string"&&/^[a-z0-9]{6,24}$/.test(m.id)?m.id:c.peer;cp[c.peer]=id;const tm=m.team===null?null:+m.team,old=pl[id];
-    pl[id]={j:old?old.j:++joinSeq,name:String(m.name||"?").slice(0,20),av:AV.includes(m.av)?m.av:"",team:Number.isInteger(tm)&&tm>=0&&tm<S.teams.length?tm:(old?old.team:null),on:true,seen:Date.now()};pub();return}
+    pl[id]={j:old?old.j:++joinSeq,name:String(m.name||"?").slice(0,20),av:okAv(m.av)?m.av:"",team:Number.isInteger(tm)&&tm>=0&&tm<S.teams.length?tm:(old?old.team:null),on:true,seen:Date.now()};pub();return}
    const pid=me_();if(!pid){c.send({t:"who"});return}const p=pl[pid];if(!p){c.send({t:"who"});return}p.seen=Date.now();if(!p.on){p.on=true;pub()}
    if(m.t==="hb")return;
    if(m.t==="bye"){delete pl[pid];delete cp[c.peer];pub();return}
@@ -575,11 +588,11 @@ let LEFT=0;function leave(){if(!confirm("¿Seguro que quieres salir de la partid
 function hello(){if(hc&&hc.open&&me.name)hc.send({t:"hi",id:me.id,name:me.name,team:me.team,av:me.av})}
 function sendAct(t,extra){if(!H||!hc||!hc.open)return;seq=Math.max(seq+1,Date.now());hc.send({t:"act",a:Object.assign({k:seq,t,id:H.id},extra||{})})}
 const sticker=(big,small)=>'<div class="insult"><div class="big">'+big+'</div>'+(small?'<small>'+small+'</small>':'')+'</div>';
-function fichaUI(t){const fn=H.fn||{},prev=(fa,fh)=>'<span class="mh" style="--c:'+t.c+'">'+me.av+accSvg(fa)+'<span class="hold2">'+holdE(fh)+'</span></span>';
+function fichaUI(t){const fn=H.fn||{},prev=(fa,fh)=>'<span class="mh" style="--c:'+t.c+'">'+avH(me.av)+accSvg(fa)+'<span class="hold2">'+holdE(fh)+'</span></span>';
  return'<b>Vuestra ficha</b><p class="small" style="margin:0">Lo que lleva en la cabeza</p><div class="fgrid">'+ACC.map(a=>'<button data-fa="'+a[0]+'" class="'+((t.fa||"")===a[0]?"sel":"")+'">'+prev(a[0],t.fh)+esc(accName(a[0],fn))+'</button>').join("")+'</div><p class="small" style="margin:0">Lo que lleva en la mano</p><div class="fgrid">'+HOLD.map(a=>'<button data-fh="'+a[0]+'" class="'+((t.fh||"")===a[0]?"sel":"")+'">'+prev(t.fa,a[0])+esc(accName(a[0],fn))+'</button>').join("")+'</div>'}
 function teamList(){
  const ppl=(H.pl||[]).filter(q=>q[4]||H.ph!=="lobby");
- return H.teams.map((t,k)=>'<button class="tcard'+(me.team===k?" mine":"")+'" data-t="'+k+'" style="--c:'+t.c+'"><span class="go">'+(me.team===k?"Tu equipo":"Unirme")+'</span><h3>'+esc(t.n)+'</h3>'+(H.ph!=="lobby"?'<div style="margin:6px 0">'+pie(t.d,56,-1)+'</div>':"")+'<div class="ppl">'+(ppl.filter(q=>q[1]===k).map(q=>avOf({av:q[2]})+" "+esc(q[0])+(q[4]?"":" 💤")).join(" · ")||"Nadie todavía")+'</div></button>').join("");
+ return H.teams.map((t,k)=>'<button class="tcard'+(me.team===k?" mine":"")+'" data-t="'+k+'" style="--c:'+t.c+'"><span class="go">'+(me.team===k?"Tu equipo":"Unirme")+'</span><h3>'+esc(t.n)+'</h3>'+(H.ph!=="lobby"?'<div style="margin:6px 0">'+pie(t.d,56,-1)+'</div>':"")+'<div class="ppl">'+(ppl.filter(q=>q[1]===k).map(q=>'<span class="sav">'+avH(q[2])+'</span> '+esc(q[0])+(q[4]?"":" 💤")).join(" · ")||"Nadie todavía")+'</div></button>').join("");
 }
 function bindTeams(root){root.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{me.team=+b.dataset.t;saveMe();hc&&hc.open&&hc.send({t:"jt",team:me.team});renderPhone(true)})}
 function renderPhone(force){if(LEFT)return;
@@ -590,14 +603,14 @@ function renderPhone(force){if(LEFT)return;
   if(setup==="name"){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker("¡Eh, "+insK(1)+"!","")+'<div class="paper pane"><h1>¿Cómo te llamas?</h1><input id="nm" placeholder="Tu nombre" maxlength="20" autocomplete="off" value="'+esc(me.name)+'"><button id="nx" class="huge pri">Siguiente</button></div></div>';
    const go=()=>{const v=$("nm").value.trim();if(!v){$("nm").focus();return}me.name=v;editName=false;saveMe();hello();renderPhone(true)};
    $("nx").onclick=go;$("nm").onkeydown=e=>{if(e.key==="Enter")go()};return}
-  if(setup==="av"){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(esc(me.name)+", "+insK(2),"elige tu careto")+'<div class="paper pane"><h1>Elige avatar</h1><div class="avs">'+AV.map(a=>'<button data-a="'+a+'" class="'+(me.av===a?"sel":"")+'">'+a+'</button>').join("")+'</div></div></div>';
+  if(setup==="av"){A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(esc(me.name)+", "+insK(2),"elige tu careto")+'<div class="paper pane"><h1>Elige avatar</h1>'+(Object.keys(PHOTOS).length?'<b>Vosotros</b><div class="avs ph">'+Object.entries(PHOTOS).map(([k,v])=>{const taken=(H.pl||[]).some(q=>q[2]===k&&q[3]!==myPeer&&q[4]);return'<button data-a="'+k+'" class="'+(me.av===k?"sel":"")+'" '+(taken?"disabled":"")+'><img class="avp" src="'+v.src+'" alt=""><small>'+esc(v.n)+'</small></button>'}).join("")+'</div><b>Emojis</b>':'')+'<div class="avs">'+AV.map(a=>'<button data-a="'+a+'" class="'+(me.av===a?"sel":"")+'">'+a+'</button>').join("")+'</div></div></div>';
    A.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{me.av=b.dataset.a;editAv=false;saveMe();hello();renderPhone(true)});return}
-  A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(me.av+" "+esc(me.name),"elige equipo, "+insK(4))+'<div class="paper pane"><h1>¿Con quién vas?</h1><p class="small" style="margin:0">Toca un equipo para unirte. Puedes cambiarte luego.</p>'+teamList()+'</div></div>';bindTeams(A);return}
+  A.innerHTML='<div style="display:flex;flex-direction:column;gap:16px">'+sticker((PHOTOS[me.av]?"":me.av+" ")+esc(me.name),"elige equipo, "+insK(4))+'<div class="paper pane"><h1>¿Con quién vas?</h1><p class="small" style="margin:0">Toca un equipo para unirte. Puedes cambiarte luego.</p>'+teamList()+'</div></div>';bindTeams(A);return}
  if(H.ph==="lobby"){const isA=H.anf===myPeer,anf=(H.pl||[]).find(q=>q[3]===H.anf),myT=me.team!==null&&H.teams[me.team];
   const k=["lobby",JSON.stringify(H.pl),JSON.stringify(H.teams.map(t=>[t.n,t.c,t.fa,t.fh])),H.anf,H.lmsg,me.name,me.av,myPeer].join("|");if(!force&&k===paKey)return;paKey=k;
   if(["tnm"].includes(document.activeElement?.id))return;
   let h='<div style="display:flex;flex-direction:column;gap:16px">'+sticker(isA?"👑 Mandas tú, "+insK(7):"¡Dentro, "+insK(5)+"!",isA?"eres el anfitrión":"")
-   +'<div class="paper pane" style="flex-direction:row;align-items:center;gap:14px"><div class="pb" style="width:auto;animation:none"><div class="face">'+me.av+'</div></div><div><h1 style="font-size:26px">'+esc(me.name)+'</h1><div style="font-weight:900">'+(myT?'Equipo: <span class="cat" style="background:'+myT.c+';padding:0 10px">'+esc(myT.n)+'</span>':'Sin equipo todavía')+'</div></div></div>';
+   +'<div class="paper pane" style="flex-direction:row;align-items:center;gap:14px"><div class="pb" style="width:auto;animation:none"><div class="face">'+avH(me.av)+'</div></div><div><h1 style="font-size:26px">'+esc(me.name)+'</h1><div style="font-weight:900">'+(myT?'Equipo: <span class="cat" style="background:'+myT.c+';padding:0 10px">'+esc(myT.n)+'</span>':'Sin equipo todavía')+'</div></div></div>';
   if(isA)h+='<div class="paper pane"><h1 style="font-size:24px">👑 Monta la partida</h1><b>¿Cuántos equipos?</b><div class="row" style="justify-content:flex-start">'+[2,3,4].map(n=>'<button data-nt="'+n+'" class="'+(H.teams.length===n?"pri":"")+'" style="min-width:64px">'+n+'</button>').join("")+'</div><button id="rnd" class="huge" style="min-height:70px">🎲 Equipos al azar</button><p class="small" style="margin:0">O que cada uno toque su equipo aquí abajo.</p>'+(H.lmsg?'<div class="msg">'+esc(H.lmsg)+'</div>':'')+'<button id="stg" class="huge pri">¡Empezar partida!</button></div>';
   else h+='<div class="paper pane"><h1 style="font-size:22px">Esperando a '+(anf?"👑 "+esc(anf[0]):"el anfitrión")+'</h1><p style="margin:0;font-weight:800">Elegirá los equipos y empezará la partida. Puedes tocar un equipo abajo para unirte.</p></div>';
   $("pa").innerHTML=h+'</div>';
@@ -610,7 +623,7 @@ function renderPhone(force){if(LEFT)return;
  const tm=H.teams[H.t],mine=H.t===me.team,my=H.teams[me.team],c=H.card;
  const k=[H.ph,H.id,me.team,me.name,me.av,myPeer,my.n,my.c,tm.n,revealQ].join("|");
  if(force||k!==paKey){paKey=k;
- let h='<div style="display:flex;flex-direction:column;gap:16px"><div class="me" style="--c:'+my.c+'"><span class="av" style="font-size:26px">'+me.av+'</span><b>'+esc(me.name)+'</b><span class="chip">'+esc(my.n)+'</span></div>';
+ let h='<div style="display:flex;flex-direction:column;gap:16px"><div class="me" style="--c:'+my.c+'"><span class="av" style="font-size:26px">'+avH(me.av)+'</span><b>'+esc(me.name)+'</b><span class="chip">'+esc(my.n)+'</span></div>';
  if(H.ph==="lobby")h+=sticker("¡Dentro, "+insK(H.id+5)+"!","")+'<div class="paper pane"><h1>Esperando al resto</h1><p style="margin:0;font-weight:800">Cuando estéis todos, alguien pulsa «¡A jugar!» en la tele.</p></div>';
  else if(H.ph==="win")h+=H.win===me.team?sticker("¡Campeones!","sois leyenda, "+insK(H.id)):sticker("Perdedores","a fregar, "+insK(H.id));
  else if(["roll","spin","dir","move"].includes(H.ph)){
@@ -667,7 +680,7 @@ function phoneNet(){
  const peer=new Peer();
  const go=()=>{hc=peer.connect("mpjm-"+SALA,{reliable:true});
   hc.on("open",()=>{net=true;hello();renderPhone()});
-  hc.on("data",m=>{if(LEFT||!m)return;if(m.t==="who"){hello();return}if(m.t!=="s")return;
+  hc.on("data",m=>{if(LEFT||!m)return;if(m.t==="who"){hello();return}if(m.t==="ph"&&m.p&&typeof m.p==="object"){const P={};for(const[k,v]of Object.entries(m.p))if(/^@[a-z]{2,12}$/.test(k)&&v&&typeof v.src==="string"&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(v.src))P[k]={n:String(v.n||"").slice(0,20),src:v.src};PHOTOS=P;paKey="";renderPhone(true);return}if(m.t!=="s")return;
    if(m.s.ver!==VER){let n=0;try{n=+sessionStorage.getItem("mpjm-rl")||0;sessionStorage.setItem("mpjm-rl",n+1)}catch(e){}
     if(n<2){location.replace(location.pathname+"?sala="+encodeURIComponent(SALA)+"&v="+(m.s.ver||"x")+"&r="+Date.now());return}
     $("pa").innerHTML='<div class="paper pane"><h1>Versión distinta</h1><p>La tele y tu móvil tienen versiones distintas del juego. Recargad las dos pantallas.</p></div>';return}
@@ -685,7 +698,7 @@ else{
  $("host").classList.remove("hidden");S=load();buildBoard();showCode();
  $("reset").onclick=()=>{const b=$("reset");if(b.dataset.c){delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background="";reset();return}
   b.dataset.c=1;b.textContent="¿Seguro? Pulsa otra vez";b.style.background="#ff4d6d";setTimeout(()=>{delete b.dataset.c;b.textContent="Reiniciar partida";b.style.background=""},4000)};
- const loreUI=()=>{$("lorest").textContent=LORE?"✅ "+LORE.name+": "+LORE.n+" cartas cargadas":"🔒 Bloqueadas. Pon la contraseña del grupo.";$("lorerm").style.display=LORE?"":"none";$("pwrow").style.display=LORE?"none":"";lobbyKey="";if(S.ph==="lobby")renderHost()};loreUI();
+ const loreUI=()=>{setPhotos();$("lorest").textContent=LORE?"✅ "+LORE.name+": "+LORE.n+" cartas cargadas":"🔒 Bloqueadas. Pon la contraseña del grupo.";$("lorerm").style.display=LORE?"":"none";$("pwrow").style.display=LORE?"none":"";lobbyKey="";if(S.ph==="lobby")renderHost()};loreUI();
  const tryPw=pw=>unlock(pw).then(()=>{loreUI()}).catch(()=>{$("lorest").textContent="❌ Contraseña incorrecta."});
  $("lpwb").onclick=()=>tryPw($("lpw").value);$("lpw").onkeydown=e=>{if(e.key==="Enter")tryPw($("lpw").value)};
  {let pw=null;try{pw=localStorage.getItem("mpjm-pw")}catch(_){}if(pw)unlock(pw).then(loreUI).catch(()=>{})}
